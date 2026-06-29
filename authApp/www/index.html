@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d1117" />
+    <title>Sign In — Chris</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="spinner"></div>
+      <span>Loading…</span>
+    </div>
+
+    <div class="page-auth" id="page" style="display: none">
+      <div class="card">
+        <h1 class="screen-title">Sign in</h1>
+        <p class="screen-sub">
+          Welcome back. Enter your credentials to continue.
+        </p>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="email">Email address</label>
+            <div class="input-wrap">
+              <i class="fa fa-envelope"></i>
+              <input
+                type="email"
+                id="email"
+                class="form-input"
+                placeholder="you@example.com"
+                autocomplete="email"
+                inputmode="email"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="input-wrap">
+              <i class="fa fa-lock"></i>
+              <input
+                type="password"
+                id="password"
+                class="form-input"
+                placeholder="Your password"
+                autocomplete="current-password"
+              />
+            </div>
+          </div>
+
+          <div id="login-alert" class="alert"></div>
+
+          <button type="submit" id="login-btn" class="btn btn-primary">
+            Sign In
+          </button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <button id="google-btn" class="btn btn-google">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 48 48"
+            style="display: block; flex-shrink: 0"
+          >
+            <path
+              fill="#EA4335"
+              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+            />
+            <path
+              fill="#4285F4"
+              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+            />
+            <path
+              fill="#34A853"
+              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.29-8.16 2.29-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+            />
+          </svg>
+          Sign in with Google
+        </button>
+
+        <div class="link-row">
+          Don't have an account? <a href="register.html">Create one</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+      /* FIX: use initFirebase() helper — never crashes with "already exists" */
+      initFirebase();
+
+      var emailEl = document.getElementById("email");
+      var passEl = document.getElementById("password");
+      var loginBtn = document.getElementById("login-btn");
+      var googleBtn = document.getElementById("google-btn");
+      var overlay = document.getElementById("loading-overlay");
+      var page = document.getElementById("page");
+
+      /* Auth state — skip to dashboard if already logged in */
+      var authChecked = false;
+      firebase.auth().onAuthStateChanged(function (user) {
+        if (authChecked) return; // only act on first fire
+        authChecked = true;
+        if (user) {
+          window.location.href = "dashboard.html";
+        } else {
+          overlay.style.display = "none";
+          page.style.display = "";
+        }
+      });
+
+      bindClearError(emailEl);
+      bindClearError(passEl);
+
+      /* ── EMAIL LOGIN ─────────────────────────────────────────────── */
+      document
+        .getElementById("login-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          var email = emailEl.value.trim();
+          var password = passEl.value;
+
+          hideAlert("login-alert");
+          clearInputError(emailEl);
+          clearInputError(passEl);
+
+          var ok = true;
+          if (!isValidEmail(email)) {
+            setInputError(emailEl);
+            ok = false;
+          }
+          if (!password) {
+            setInputError(passEl);
+            ok = false;
+          }
+          if (!ok) {
+            showAlert(
+              "login-alert",
+              "Enter a valid email and password.",
+              "error",
+            );
+            return;
+          }
+
+          setBtnLoading(loginBtn, "Signing in…");
+
+          firebase
+            .auth()
+            .signInWithEmailAndPassword(email, password)
+            .then(function () {
+              /* onAuthStateChanged above handles the redirect */
+            })
+            .catch(function (err) {
+              clearBtnLoading(loginBtn);
+              var messages = {
+                "auth/user-not-found": "No account found with that email.",
+                "auth/wrong-password": "Incorrect password.",
+                "auth/invalid-email": "That email address is invalid.",
+                "auth/too-many-requests": "Too many attempts. Try again later.",
+                "auth/invalid-credential": "Email or password is incorrect.",
+              };
+              showAlert(
+                "login-alert",
+                messages[err.code] || "Sign in failed: " + err.message,
+                "error",
+              );
+              setInputError(passEl);
+            });
+        });
+
+      /* ── GOOGLE SIGN-IN ──────────────────────────────────────────── */
+      googleBtn.addEventListener("click", function () {
+        hideAlert("login-alert");
+        setBtnLoading(googleBtn, "Opening Google…");
+
+        var provider = new firebase.auth.GoogleAuthProvider();
+
+        firebase
+          .auth()
+          .signInWithPopup(provider)
+          .then(function (result) {
+            var user = result.user;
+            var db = firebase.firestore();
+            var ref = db.collection("users").doc(user.uid);
+
+            /*
+            Check if this Google user has a Firestore doc yet.
+            If not, create it now using createUserDoc().
+            We must wait for this before the redirect so the
+            dashboard always finds a document.
+          */
+            return ref.get().then(function (snap) {
+              if (!snap.exists) {
+                return createUserDoc(user.uid, {
+                  fullName: user.displayName || "",
+                  email: user.email,
+                  phoneNumber: user.phoneNumber || "",
+                  bio: "",
+                  photoURL: user.photoURL || "",
+                });
+              }
+            });
+            /* onAuthStateChanged will then redirect to dashboard */
+          })
+          .catch(function (err) {
+            clearBtnLoading(googleBtn);
+            if (err.code === "auth/popup-closed-by-user") return;
+            showAlert(
+              "login-alert",
+              "Google sign-in failed: " + err.message,
+              "error",
+            );
+          });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,617 @@
+/* ================================================================
+   style.css  —  Chris Port Firebase App
+   Dark theme · Mobile-first · No glassmorphism · No text gradients
+   ================================================================ */
+
+/* ── VARIABLES ─────────────────────────────────────────────────── */
+:root {
+  --bg-base:    #0d1117;
+  --bg-card:    #161b22;
+  --bg-input:   #0d1117;
+  --bg-hover:   #1c2333;
+
+  --border:         #30363d;
+  --border-focus:   #4f6ef7;
+  --border-error:   #f85149;
+  --border-success: #3fb950;
+
+  --blue:    #4f6ef7;
+  --blue-dk: #3a55d4;
+  --green:   #3fb950;
+  --red:     #f85149;
+  --yellow:  #d29922;
+  --grey:    #8b949e;
+
+  --text-primary:   #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted:     #484f58;
+
+  --radius-card:  12px;
+  --radius-input: 8px;
+  --radius-btn:   8px;
+
+  --safe-top:    env(safe-area-inset-top,    0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left,   0px);
+  --safe-right:  env(safe-area-inset-right,  0px);
+}
+
+/* ── RESET ─────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a { color: inherit; text-decoration: none; }
+input, button, textarea { font-family: inherit; }
+img { max-width: 100%; display: block; }
+
+/* ── PAGE SHELL ────────────────────────────────────────────────── */
+/* Auth pages (login, register) - centered layout */
+.page-auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: calc(1.5rem + var(--safe-top))
+           calc(1.25rem + var(--safe-right))
+           calc(1.5rem + var(--safe-bottom))
+           calc(1.25rem + var(--safe-left));
+  background: var(--bg-base);
+}
+
+/* App pages (dashboard, profile) - top-aligned */
+.page-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg-base);
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* ── CARD ──────────────────────────────────────────────────────── */
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 2rem 1.75rem;
+}
+
+/* Register card needs scroll on small phones */
+.card-scroll {
+  overflow-y: auto;
+  max-height: calc(100vh - 2rem);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── LOGO BLOCK ────────────────────────────────────────────────── */
+.logo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+
+.logo-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.5rem;
+}
+
+.logo-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ── TYPOGRAPHY ────────────────────────────────────────────────── */
+.screen-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.3rem;
+}
+
+.screen-sub {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+/* ── FORM ELEMENTS ─────────────────────────────────────────────── */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Font Awesome icon sitting inside input */
+.input-wrap .fa {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.form-input {
+  width: 100%;
+  height: 48px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  padding: 0 1rem 0 2.5rem;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.15s;
+}
+
+/* Inputs without an icon (read-only fields) */
+.form-input.no-icon {
+  padding-left: 1rem;
+}
+
+.form-input::placeholder { color: var(--text-muted); }
+.form-input:focus        { border-color: var(--border-focus); }
+.form-input.error        { border-color: var(--border-error); }
+.form-input[readonly]    { color: var(--text-secondary); cursor: default; }
+
+/* Textarea */
+.form-textarea {
+  width: 100%;
+  min-height: 90px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  padding: 0.75rem 1rem;
+  outline: none;
+  resize: vertical;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.15s;
+  line-height: 1.5;
+}
+.form-textarea::placeholder { color: var(--text-muted); }
+.form-textarea:focus        { border-color: var(--border-focus); }
+
+/* ── BUTTONS ───────────────────────────────────────────────────── */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+.btn:active:not(:disabled) { opacity: 0.8; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Solid blue — primary action */
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+  margin-top: 0.25rem;
+}
+
+/* Outline — secondary action */
+.btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  margin-top: 0.5rem;
+}
+
+/* Danger — logout, delete */
+.btn-danger {
+  background: transparent;
+  color: var(--red);
+  border: 1px solid var(--border);
+  margin-top: 0.5rem;
+}
+
+/* Google sign-in button */
+.btn-google {
+  background: #fff;
+  color: #3c4043;
+  border: 1px solid #dadce0;
+  margin-top: 0.75rem;
+}
+
+/* ── DIVIDER ───────────────────────────────────────────────────── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.1rem 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── LINK ROW ──────────────────────────────────────────────────── */
+.link-row {
+  text-align: center;
+  margin-top: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.link-row a {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+/* ── ALERT BANNERS ─────────────────────────────────────────────── */
+.alert {
+  display: none;
+  align-items: flex-start;
+  gap: 0.55rem;
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin-top: 0.75rem;
+}
+.alert.show      { display: flex; }
+.alert i         { margin-top: 0.1rem; flex-shrink: 0; }
+.alert-success   { background: #1a2f1a; border: 1px solid #2d4a2d; color: #7ee787; }
+.alert-error     { background: #2d1a1a; border: 1px solid #4a2020; color: #f85149; }
+.alert-info      { background: #0f1f38; border: 1px solid #1a3055; color: #79c0ff; }
+
+/* ── TOP NAV BAR (dashboard / profile) ─────────────────────────── */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem max(1.25rem, var(--safe-left));
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.top-nav-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Icon button in nav */
+.nav-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-icon-btn:active { background: var(--bg-hover); }
+
+/* ── PAGE CONTENT AREA ─────────────────────────────────────────── */
+.page-content {
+  padding: 1.25rem max(1.25rem, var(--safe-left));
+  flex: 1;
+}
+
+/* ── PROFILE AVATAR (dashboard & profile) ───────────────────────── */
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1.25rem;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.avatar-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--blue);
+  border: 3px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  overflow: hidden;
+  object-fit: cover;
+}
+
+/* The small camera badge on the avatar */
+.avatar-edit-btn {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue);
+  border: 2px solid var(--bg-base);
+  color: #fff;
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.profile-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.profile-email {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* ── INFO ROWS (dashboard display) ──────────────────────────────── */
+.info-section-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin: 1.25rem 0 0.65rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.info-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.info-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--bg-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.info-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  margin-bottom: 0.1rem;
+}
+
+.info-value {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.info-value.empty {
+  color: var(--text-muted);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ── BOTTOM NAV BAR ────────────────────────────────────────────── */
+.bottom-nav {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-bottom);
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  border: none;
+  background: none;
+}
+
+.bottom-nav-item i {
+  font-size: 1.1rem;
+}
+
+.bottom-nav-item.active {
+  color: var(--blue);
+}
+
+/* ── LOADING SPINNER ───────────────────────────────────────────── */
+.spinner-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Full-screen loading overlay */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  z-index: 999;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* ── PHOTO UPLOAD AREA (profile screen) ─────────────────────────── */
+.photo-upload-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 0.4rem;
+}
+
+/* Hidden file input — triggered by clicking the camera badge */
+#photo-input {
+  display: none;
+}
+
+/* Upload progress bar */
+.upload-bar-wrap {
+  display: none;
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 0.6rem;
+}
+.upload-bar-wrap.show { display: block; }
+.upload-bar {
+  height: 100%;
+  background: var(--blue);
+  border-radius: 4px;
+  width: 0%;
+  transition: width 0.3s;
+}
+
+/* ── UTILITY ───────────────────────────────────────────────────── */
+.mt-sm  { margin-top: 0.5rem; }
+.mt-md  { margin-top: 1rem; }
+.mt-lg  { margin-top: 1.5rem; }
+.mb-sm  { margin-bottom: 0.5rem; }
+.mb-md  { margin-bottom: 1rem; }
+
+/* ── RESPONSIVE ────────────────────────────────────────────────── */
+@media (max-width: 360px) {
+  .card { padding: 1.5rem 1.1rem; }
+  .screen-title { font-size: 1.25rem; }
+  .form-input, .btn { height: 44px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .page-auth { justify-content: flex-start; padding-top: 0.75rem; }
+  .card-scroll { max-height: calc(100vh - 1.5rem); }
+  .logo-wrap { margin-bottom: 1rem; }
+  .logo-icon { width: 44px; height: 44px; font-size: 1.1rem; }
+}

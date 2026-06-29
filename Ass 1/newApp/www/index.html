@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Developer Portfolio - Obimma Victor</title>
+    <!-- Link to our shared CSS file -->
+    <link rel="stylesheet" href="style.css" />
+    <!-- Font Awesome Vector Asset Library -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css
+
+
+
+"
+    />
+  </head>
+  <body>
+    <!-- ==========================================
+     GLOBAL HEADER NAVIGATION BAR
+     ========================================== -->
+
+    <!-- ==========================================
+     PAGE 0: HOME / PROFILE FEED VIEW
+     ========================================== -->
+    <section id="home-view" class="page-view active-page">
+      <!-- Central Main Card Panel Box Wrapper -->
+      <div
+        class="content-card"
+        style="
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 48px 24px;
+          margin-top: 16px;
+        "
+      >
+        <!-- Profile Avatar Ring Accent Container -->
+        <div
+          style="
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 4px solid var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            background-color: var(--bg-inner);
+            box-shadow: 0 0 24px rgba(37, 99, 235, 0.25);
+          "
+        >
+          <i
+            class="fa-solid fa-user"
+            style="font-size: 48px; color: var(--primary-blue)"
+          ></i>
+        </div>
+
+        <h1
+          style="
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            color: var(--text-main);
+          "
+        >
+          Obimma Victor
+        </h1>
+        <p
+          style="
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-blue);
+            letter-spacing: 0.5px;
+            margin-bottom: 32px;
+          "
+        >
+          Aspiring Frontend & Mobile App Developer
+        </p>
+
+        <!-- Structural Summary Quick Bio Component -->
+        <div
+          style="
+            width: 100%;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 32px;
+            text-align: left;
+          "
+        >
+          <p class="description" style="color: #d1d5db; margin-bottom: 12px">
+            Passionate about creating beautiful and functional mobile
+            applications.
+          </p>
+          <p class="description" style="color: #d1d5db">
+            Currently learning modern web technologies and mobile development
+            frameworks to build innovative solutions.
+          </p>
+        </div>
+
+        <!-- Dual Action Form Trigger Buttons -->
+        <div
+          style="width: 100%; display: flex; flex-direction: column; gap: 16px"
+        >
+          <button
+            class="action-btn btn-blue"
+            style="padding: 14px"
+            onclick="switchTab('about')"
+          >
+            View Profile
+          </button>
+          <button class="action-btn btn-outline" onclick="switchTab('contact')">
+            <i class="fa-regular fa-envelope"></i> Contact Me
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="navigation-bar">
+      <div class="nav-logo-desktop">PORTFOLIO</div>
+      <div class="nav-container-links">
+        <!-- Added Home Link Tab -->
+        <div class="nav-tab active-tab" onclick="switchTab('home')">
+          <i class="fa-solid fa-house"></i><span>Home</span>
+        </div>
+        <div class="nav-tab" onclick="switchTab('about')">
+          <i class="fa-regular fa-user"></i><span>About</span>
+        </div>
+        <div class="nav-tab" onclick="switchTab('skills')">
+          <i class="fa-solid fa-award"></i><span>Skills</span>
+        </div>
+        <div class="nav-tab" onclick="switchTab('projects')">
+          <i class="fa-solid fa-briefcase"></i><span>Projects</span>
+        </div>
+        <div class="nav-tab" onclick="switchTab('plugins')">
+          <i class="fa-solid fa-puzzle-piece"></i><span>Plugins</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ==========================================
+     PAGE 1: ABOUT ME VIEW
+     ========================================== -->
+    <section id="about-view" class="page-view">
+      <h2 class="section-title">About Me</h2>
+
+      <div class="content-card">
+        <div class="card-header-group">
+          <div class="icon-box"><i class="fa-solid fa-user"></i></div>
+          <h3 class="card-title">Personal Summary</h3>
+        </div>
+        <p class="description">
+          I am a dedicated and enthusiastic aspiring developer with a strong
+          passion for frontend and mobile application development. I enjoy
+          learning new technologies and applying them to create user-friendly,
+          efficient, and visually appealing applications.
+        </p>
+      </div>
+
+      <div class="content-card">
+        <div class="card-header-group">
+          <div class="icon-box"><i class="fa-solid fa-bullseye"></i></div>
+          <h3 class="card-title">Career Goals</h3>
+        </div>
+        <ul class="bullet-list">
+          <li>Become proficient in React and React Native development</li>
+          <li>
+            Build cross-platform mobile applications using modern frameworks
+          </li>
+          <li>
+            Contribute to open-source projects and collaborate with developers
+            worldwide
+          </li>
+          <li>Secure a position as a frontend or mobile app developer</li>
+        </ul>
+      </div>
+
+      <div class="content-card">
+        <div class="card-header-group">
+          <div class="icon-box" style="color: #3b82f6">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <h3 class="card-title">Education</h3>
+        </div>
+        <h4 style="font-size: 16px; margin-bottom: 2px">Computer Science</h4>
+        <p style="font-size: 13px; color: #3b82f6; margin-bottom: 4px">
+          University of Technology
+        </p>
+        <p
+          style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px"
+        >
+          2020 - 2024
+        </p>
+        <p class="description">
+          Focused on software engineering, mobile development, and web
+          technologies. Completed projects in JavaScript, React, and mobile app
+          development.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==========================================
+     PAGE 2: SKILLS VIEW
+     ========================================== -->
+    <section id="skills-view" class="page-view">
+      <h2 class="section-title">My Skills</h2>
+      <div class="content-card">
+        <div class="skill-item">
+          <div class="skill-info-row">
+            <span>JavaScript</span><span>75%</span>
+          </div>
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              style="width: 75%; background-color: #eab308"
+            ></div>
+          </div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-info-row"><span>React</span><span>70%</span></div>
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              style="width: 70%; background-color: #06b6d4"
+            ></div>
+          </div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-info-row">
+            <span>Tailwind CSS</span><span>78%</span>
+          </div>
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              style="width: 78%; background-color: #14b8a6"
+            ></div>
+          </div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-info-row">
+            <span>Mobile Development</span><span>65%</span>
+          </div>
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              style="width: 65%; background-color: #a855f7"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div class="content-card" style="text-align: center">
+        <p class="description">
+          Continuously learning and improving my skills through practical
+          projects and online courses.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==========================================
+     PAGE 3: PROJECTS FEED VIEW
+     ========================================== -->
+    <section id="projects-view" class="page-view">
+      <h2 class="section-title">My Projects</h2>
+      <div class="projects-feed">
+        <!-- Project Item 1 -->
+        <div class="content-card">
+          <div class="project-image-placeholder">
+            <i class="fa-regular fa-folder-open"></i>
+          </div>
+          <h3 class="card-title">AI Chat Interface Clone</h3>
+          <p class="description" style="margin-top: 6px">
+            A modern chat interface inspired by popular AI assistants, built
+            with React and styled with Tailwind CSS.
+          </p>
+          <div class="tech-tag-group">
+            <span class="tag">React</span><span class="tag">Tailwind CSS</span
+            ><span class="tag">JavaScript</span>
+          </div>
+          <button class="action-btn btn-outline">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> View Project
+          </button>
+        </div>
+
+        <!-- Project Item 2 -->
+        <div class="content-card">
+          <div class="project-image-placeholder">
+            <i class="fa-regular fa-folder-open"></i>
+          </div>
+          <h3 class="card-title">EduCommerce Platform</h3>
+          <p class="description" style="margin-top: 6px">
+            An educational marketplace web solution processing dynamic platform
+            learning courses and modules.
+          </p>
+          <div class="tech-tag-group">
+            <span class="tag">Next.js</span><span class="tag">CSS Modules</span
+            ><span class="tag">Node</span>
+          </div>
+          <button class="action-btn btn-outline">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> View Project
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+     PAGE 4: PLUGINS CORE ROOT LIST DIRECTORY
+     ========================================== -->
+    <section id="plugins-view" class="page-view">
+      <h2 class="section-title">Cordova Plugins</h2>
+      <div class="content-card" style="text-align: center; padding: 16px">
+        <p class="description">
+          Explore various Cordova plugins integrated in this mobile application
+        </p>
+      </div>
+
+      <div class="plugins-grid-wrapper">
+        <div
+          class="plugin-list-item"
+          onclick="openPluginDetail('plugin-camera')"
+        >
+          <div class="plugin-meta">
+            <div
+              class="icon-box"
+              style="
+                background: #fce7f3;
+                color: #ec4899;
+                border-radius: 12px;
+                width: 46px;
+                height: 46px;
+              "
+            >
+              <i class="fa-solid fa-camera"></i>
+            </div>
+            <div class="plugin-text">
+              <h4>Camera Plugin</h4>
+              <p>Capture and select photos using device...</p>
+            </div>
+          </div>
+          <i
+            class="fa-solid fa-chevron-right"
+            style="color: var(--text-muted); font-size: 14px"
+          ></i>
+        </div>
+
+        <div
+          class="plugin-list-item"
+          onclick="openPluginDetail('plugin-location')"
+        >
+          <div class="plugin-meta">
+            <div
+              class="icon-box"
+              style="
+                background: #dbeafe;
+                color: #3b82f6;
+                border-radius: 12px;
+                width: 46px;
+                height: 46px;
+              "
+            >
+              <i class="fa-solid fa-location-crosshairs"></i>
+            </div>
+            <div class="plugin-text">
+              <h4>Geolocation Plugin</h4>
+              <p>Get current GPS coordinates and location</p>
+            </div>
+          </div>
+          <i
+            class="fa-solid fa-chevron-right"
+            style="color: var(--text-muted); font-size: 14px"
+          ></i>
+        </div>
+
+        <div
+          class="plugin-list-item"
+          onclick="openPluginDetail('plugin-device')"
+        >
+          <div class="plugin-meta">
+            <div
+              class="icon-box"
+              style="
+                background: #f3e8ff;
+                color: #a855f7;
+                border-radius: 12px;
+                width: 46px;
+                height: 46px;
+              "
+            >
+              <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <div class="plugin-text">
+              <h4>Device Information</h4>
+              <p>View device details and specifications</p>
+            </div>
+          </div>
+          <i
+            class="fa-solid fa-chevron-right"
+            style="color: var(--text-muted); font-size: 14px"
+          ></i>
+        </div>
+
+        <div
+          class="plugin-list-item"
+          onclick="openPluginDetail('plugin-network')"
+        >
+          <div class="plugin-meta">
+            <div
+              class="icon-box"
+              style="
+                background: #d1fae5;
+                color: #10b981;
+                border-radius: 12px;
+                width: 46px;
+                height: 46px;
+              "
+            >
+              <i class="fa-solid fa-wifi"></i>
+            </div>
+            <div class="plugin-text">
+              <h4>Network Status</h4>
+              <p>Monitor internet connectivity status</p>
+            </div>
+          </div>
+          <i
+            class="fa-solid fa-chevron-right"
+            style="color: var(--text-muted); font-size: 14px"
+          ></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+     SUB-PAGES: PLUGIN INNER VIEWS SCREEN
+     ========================================== -->
+
+    <!-- Camera Subpage View -->
+    <section id="plugin-camera" class="page-view">
+      <div class="back-header" onclick="closePluginDetail()">
+        <i class="fa-solid fa-arrow-left"></i>
+        <h3>Camera Feature</h3>
+      </div>
+      <div class="content-card">
+        <div class="card-header-group">
+          <div class="icon-box"><i class="fa-solid fa-camera"></i></div>
+          <div>
+            <h4 class="card-title">Camera Plugin Demo</h4>
+            <p style="font-size: 11px; color: var(--text-muted)">
+              Cordova Camera API
+            </p>
+          </div>
+        </div>
+        <button
+          class="action-btn btn-blue"
+          style="margin-bottom: 12px"
+          onclick="takePhoto()"
+        >
+          <i class="fa-solid fa-camera"></i> Take Photo
+        </button>
+      </div>
+      <div class="camera-preview">
+        <img id="camera-preview" style="display: none" />
+
+        <span id="camera-placeholder" class="placeholder-text">
+          No image selected
+        </span>
+      </div>
+    </section>
+
+    <!-- ==========================================
+     SUB-PAGE: GEOLOCATION PLUGIN VIEW
+     ========================================== -->
+    <section id="plugin-location" class="page-view">
+      <div class="back-header" onclick="closePluginDetail()">
+        <i class="fa-solid fa-arrow-left"></i>
+        <h3>Current Location</h3>
+      </div>
+
+      <div class="content-card">
+        <div class="card-header-group">
+          <div
+            class="icon-box"
+            style="background: rgba(59, 130, 246, 0.15); color: #3b82f6"
+          >
+            <i class="fa-solid fa-location-crosshairs"></i>
+          </div>
+          <div>
+            <h4 class="card-title">Geolocation Plugin</h4>
+            <p style="font-size: 11px; color: var(--text-muted)">
+              Cordova Geolocation API
+            </p>
+          </div>
+        </div>
+        <button
+          class="action-btn btn-blue"
+          style="margin-bottom: 12px"
+          onclick="getLocation()"
+        >
+          <i class="fa-solid fa-location-arrow"></i> Get Location
+        </button>
+        <button class="action-btn btn-outline">
+          <i class="fa-solid fa-map-location-dot"></i> Show Address
+        </button>
+      </div>
+
+      <div class="content-card">
+        <h4 style="font-size: 15px; margin-bottom: 12px">Coordinates</h4>
+        <div class="metrics-twin-grid">
+          <div class="metric-data-card">
+            <div class="metric-label">Latitude</div>
+            <div id="latitude" class="metric-value" style="color: #60a5fa">
+              --
+            </div>
+          </div>
+          <div class="metric-data-card">
+            <div class="metric-label">Longitude</div>
+            <div id="longitude" class="metric-value" style="color: #60a5fa">
+              --
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h4 style="font-size: 15px; margin-bottom: 6px">Address</h4>
+        <p id="location-address" class="description">Not loaded yet</p>
+      </div>
+    </section>
+
+    <!-- ==========================================
+     SUB-PAGE: DEVICE INFORMATION VIEW
+     ========================================== -->
+    <section id="plugin-device" class="page-view">
+      <div class="back-header" onclick="closePluginDetail()">
+        <i class="fa-solid fa-arrow-left"></i>
+        <h3>Device Information</h3>
+      </div>
+
+      <div class="content-card" style="text-align: center">
+        <p class="description">
+          Device details retrieved using Cordova Device Plugin
+        </p>
+      </div>
+      <div class="content-card">
+        <button class="action-btn btn-blue" onclick="getDeviceInfo()">
+          <i class="fa-solid fa-mobile-screen"></i>
+          Load Device Information
+        </button>
+      </div>
+      <div class="plugin-list-item" style="cursor: default">
+        <div class="plugin-meta">
+          <div
+            class="icon-box"
+            style="background: rgba(59, 130, 246, 0.15); color: #3b82f6"
+          >
+            <i class="fa-solid fa-mobile-screen"></i>
+          </div>
+          <div class="plugin-text">
+            <p
+              style="
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 2px;
+              "
+            >
+              Device Model
+            </p>
+            <h4 id="device-model" style="font-size: 15px; font-weight: 600">
+              Loading...
+            </h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="plugin-list-item" style="cursor: default">
+        <div class="plugin-meta">
+          <div
+            class="icon-box"
+            style="background: rgba(16, 185, 129, 0.15); color: #10b981"
+          >
+            <i class="fa-solid fa-microchip"></i>
+          </div>
+          <div class="plugin-text">
+            <p
+              style="
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 2px;
+              "
+            >
+              Platform
+            </p>
+            <h4 id="device-platform">Loading...</h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="plugin-list-item" style="cursor: default">
+        <div class="plugin-meta">
+          <div
+            class="icon-box"
+            style="background: rgba(168, 85, 247, 0.15); color: #a855f7"
+          >
+            <i class="fa-solid fa-cubes"></i>
+          </div>
+          <div class="plugin-text">
+            <p
+              style="
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 2px;
+              "
+            >
+              Cordova Version
+            </p>
+            <h4 id="cordova-version">Loading...</h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="plugin-list-item" style="cursor: default">
+        <div class="plugin-meta">
+          <div
+            class="icon-box"
+            style="background: rgba(249, 115, 22, 0.15); color: #f97316"
+          >
+            <i class="fa-solid fa-industry"></i>
+          </div>
+          <div class="plugin-text">
+            <p
+              style="
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 2px;
+              "
+            >
+              Manufacturer
+            </p>
+            <h4 id="device-manufacturer">Loading...</h4>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+     SUB-PAGE: NETWORK STATUS VIEW
+     ========================================== -->
+    <section id="plugin-network" class="page-view">
+      <div class="back-header" onclick="closePluginDetail()">
+        <i class="fa-solid fa-arrow-left"></i>
+        <h3>Network Status</h3>
+      </div>
+
+      <div
+        class="content-card"
+        style="
+          background: rgba(16, 185, 129, 0.08);
+          border-color: var(--success-green);
+          text-align: center;
+          padding: 32px 16px;
+        "
+      >
+        <i
+          class="fa-solid fa-wifi"
+          style="
+            font-size: 42px;
+            color: var(--success-green);
+            margin-bottom: 16px;
+          "
+        ></i>
+        <h3
+          id="network-status"
+          style="font-size: 22px; font-weight: 700; margin-bottom: 4px"
+        >
+          Unknown
+        </h3>
+        <p
+          style="font-size: 13px; color: var(--success-green); font-weight: 500"
+        >
+          Connected to the internet
+        </p>
+      </div>
+
+      <div class="content-card">
+        <h4 style="font-size: 15px; font-weight: 600; margin-bottom: 14px">
+          Connection Details
+        </h4>
+
+        <div
+          class="plugin-list-item"
+          style="
+            background: var(--bg-inner);
+            border: none;
+            margin-bottom: 14px;
+            padding: 14px 16px;
+          "
+        >
+          <div class="plugin-text">
+            <p
+              style="
+                font-size: 11px;
+                color: var(--text-muted);
+                margin-bottom: 2px;
+              "
+            >
+              Connection Type
+            </p>
+            <h4 id="connection-type" style="font-size: 18px; font-weight: 600">
+              Unknown
+            </h4>
+          </div>
+          <i
+            class="fa-solid fa-wifi"
+            style="color: #3b82f6; font-size: 18px"
+          ></i>
+        </div>
+
+        <div class="metrics-twin-grid">
+          <div class="metric-data-card">
+            <div class="metric-label">Download</div>
+            <div class="metric-value">50 Mbps</div>
+          </div>
+          <div class="metric-data-card">
+            <div class="metric-label">Upload</div>
+            <div class="metric-value">25 Mbps</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="action-btn btn-blue" onclick="checkNetwork()">
+        <i class="fa-solid fa-rotate"></i> Refresh Status
+      </button>
+    </section>
+
+    <section id="contact-view" class="page-view">
+      <h2 class="section-title">Contact Me</h2>
+
+      <div class="content-card">
+        <div class="contact-item" onclick="openEmail()">
+          <i class="fa-solid fa-envelope"></i>
+          <div>
+            <h4>Email</h4>
+            <p>chrisdanvic13@gmail.com</p>
+          </div>
+        </div>
+
+        <div class="contact-item" onclick="openWhatsApp()">
+          <i class="fa-brands fa-whatsapp"></i>
+          <div>
+            <h4>WhatsApp</h4>
+            <p>09137328807</p>
+          </div>
+        </div>
+
+        <div class="contact-item" onclick="openGitHub()">
+          <i class="fa-brands fa-github"></i>
+          <div>
+            <h4>GitHub</h4>
+            <p>github.com/obimmavictor</p>
+          </div>
+        </div>
+
+        <div class="contact-item" onclick="openLinkedIn()">
+          <i class="fa-brands fa-linkedin"></i>
+          <div>
+            <h4>LinkedIn</h4>
+            <p>linkedin.com/in/obimmavictor</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ==========================================
+     CORE LOGIC APPLICATION ROUTER (JAVASCRIPT)
+     ========================================== -->
+    <script>
+      // Tab Router Switcher
+      function switchTab(targetViewId) {
+        document.querySelectorAll(".page-view").forEach((view) => {
+          view.classList.remove("active-page");
+        });
+
+        const targetElement = document.getElementById(targetViewId + "-view");
+        if (targetElement) {
+          targetElement.classList.add("active-page");
+        }
+
+        document.querySelectorAll(".nav-tab").forEach((tab) => {
+          tab.classList.remove("active-tab");
+        });
+
+        // Included 'home' route mapping array index calculation tracking logic
+        const tabMapping = ["home", "about", "skills", "projects", "plugins"];
+        const currentIdx = tabMapping.indexOf(targetViewId);
+        if (currentIdx !== -1) {
+          document
+            .querySelectorAll(".nav-tab")
+            [currentIdx].classList.add("active-tab");
+        }
+        window.scrollTo(0, 0);
+      }
+      // Expand Inner Sub-Plugin Views
+      function openPluginDetail(subPageId) {
+        document.querySelectorAll(".page-view").forEach((view) => {
+          view.classList.remove("active-page");
+        });
+        document.getElementById(subPageId).classList.add("active-page");
+        window.scrollTo(0, 0);
+      }
+
+      // Return safely to Main Plugins Directory
+      function closePluginDetail() {
+        switchTab("plugins");
+      }
+
+      // Visual interaction for the refresh button
+      function simulateRefresh() {
+        const icon = document.querySelector("#plugin-network .btn-blue i");
+        icon.classList.add("fa-spin");
+        setTimeout(() => {
+          icon.classList.remove("fa-spin");
+        }, 1000);
+      }
+    </script>
+    <script src="cordova.js"></script>
+    <script src="./index.js"></script>
+  </body>
+</html>

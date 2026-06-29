@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' data: gap:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline'; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:;">
+
+  <title>MyApp - Login</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+  <!-- ==========================================================
+       LOGIN SCREEN
+       ========================================================== -->
+  <div class="page">
+    <div class="card">
+
+      <!-- Branding header -->
+      <div class="header-icon">
+        <i class="fa-solid fa-right-to-bracket"></i>
+      </div>
+      <h2 class="header-title">Welcome Back</h2>
+      <p class="header-subtitle">Log in to continue to your account</p>
+
+      <!-- Message box for login feedback (success / error) -->
+      <div id="loginMessage" class="message"></div>
+
+      <!-- Login form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+
+        <!-- Email field -->
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email Address</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-envelope input-icon"></i>
+            <input
+              type="email"
+              id="loginEmail"
+              class="form-input"
+              placeholder="you@example.com"
+              required>
+          </div>
+        </div>
+
+        <!-- Password field with show/hide toggle -->
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input
+              type="password"
+              id="loginPassword"
+              class="form-input"
+              placeholder="Enter your password"
+              required>
+            <!-- Eye icon toggles password visibility -->
+            <button
+              type="button"
+              class="input-toggle"
+              onclick="togglePasswordVisibility('loginPassword', 'loginEyeIcon')">
+              <i id="loginEyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Login button -->
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+
+      <!-- Link to Register screen -->
+      <p class="footer-text">
+        Don't have an account? <a href="register.html">Register</a>
+      </p>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

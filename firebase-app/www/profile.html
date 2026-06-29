@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Edit Profile — Chris Port</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       PROFILE EDIT SCREEN
+       • Protected — redirects to login if not signed in
+       • Pre-fills form with existing Firestore data
+       • Editable: Full Name, Phone, Bio, Photo
+       • Email is read-only (shown but cannot be changed)
+       • Photo upload via Cloudinary → URL saved to Firestore
+       • Save triggers updateDoc() on users/{uid}
+       ============================================================ -->
+
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner"></div>
+    <span>Loading profile…</span>
+  </div>
+
+  <div class="page-app" id="page" style="display:none">
+
+    <!-- ── TOP NAV ──────────────────────────────────────────── -->
+    <nav class="top-nav">
+      <!-- Back button -->
+      <button class="nav-icon-btn" onclick="window.location.href='dashboard.html'" title="Back">
+        <i class="fa fa-arrow-left"></i>
+      </button>
+      <span class="top-nav-title">Edit Profile</span>
+      <!-- Placeholder to keep title centred -->
+      <div style="width:38px"></div>
+    </nav>
+
+    <!-- ── AVATAR + PHOTO UPLOAD ─────────────────────────────── -->
+    <div class="profile-header">
+      <div class="avatar-wrap">
+        <!-- Avatar element: shows img if photo exists, initial otherwise -->
+        <div class="avatar" id="avatar-display"></div>
+
+        <!-- Camera badge — clicking it triggers the hidden file input -->
+        <button
+          class="avatar-edit-btn"
+          onclick="document.getElementById('photo-input').click()"
+          title="Change photo"
+          aria-label="Change profile photo"
+        >
+          <i class="fa fa-camera"></i>
+        </button>
+      </div>
+
+      <!-- Hidden file input -->
+      <input
+        type="file"
+        id="photo-input"
+        accept="image/jpeg,image/png,image/gif,image/webp"
+      />
+
+      <p class="photo-upload-hint">Tap the camera icon to change your photo</p>
+
+      <!-- Upload progress bar (hidden until upload starts) -->
+      <div class="upload-bar-wrap" id="upload-bar-wrap" style="width:200px;max-width:100%">
+        <div class="upload-bar" id="upload-bar"></div>
+      </div>
+    </div>
+
+    <!-- ── EDIT FORM ─────────────────────────────────────────── -->
+    <div class="page-content">
+
+      <!-- Alert banner -->
+      <div id="profile-alert" class="alert"></div>
+
+      <form id="profile-form" novalidate>
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label class="form-label" for="fullname">Full Name</label>
+          <div class="input-wrap">
+            <i class="fa fa-user"></i>
+            <input
+              type="text"
+              id="fullname"
+              class="form-input"
+              placeholder="First and last name"
+              autocapitalize="words"
+            />
+          </div>
+        </div>
+
+        <!-- Email — READ ONLY -->
+        <div class="form-group">
+          <label class="form-label" for="email">
+            Email address
+            <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">
+              — cannot be changed
+            </span>
+          </label>
+          <div class="input-wrap">
+            <i class="fa fa-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              class="form-input"
+              readonly
+              tabindex="-1"
+            />
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone number</label>
+          <div class="input-wrap">
+            <i class="fa fa-phone"></i>
+            <input
+              type="tel"
+              id="phone"
+              class="form-input"
+              placeholder="+234 800 000 0000"
+              inputmode="tel"
+            />
+          </div>
+        </div>
+
+        <!-- Bio -->
+        <div class="form-group">
+          <label class="form-label" for="bio">Bio</label>
+          <textarea
+            id="bio"
+            class="form-textarea"
+            placeholder="Tell people a little about yourself…"
+            maxlength="300"
+          ></textarea>
+        </div>
+
+        <!-- Save button -->
+        <button type="submit" id="save-btn" class="btn btn-primary">
+          <i class="fa fa-save"></i> Save Changes
+        </button>
+
+      </form>
+
+      <a href="dashboard.html" class="btn btn-secondary" style="display:flex;margin-top:0.5rem">
+        Cancel
+      </a>
+
+    </div>
+
+    <!-- ── BOTTOM NAV ─────────────────────────────────────────── -->
+    <nav class="bottom-nav">
+      <button class="bottom-nav-item" onclick="window.location.href='dashboard.html'">
+        <i class="fa fa-home"></i>
+        <span>Home</span>
+      </button>
+      <button class="bottom-nav-item active" onclick="window.location.href='profile.html'">
+        <i class="fa fa-user"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+  </div>
+
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cloudinary.js"></script>  <!-- Cloudinary upload helper -->
+
+  <script>
+    /* ── INIT ──────────────────────────────────────────────────── */
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+
+    /* ── STATE ─────────────────────────────────────────────────── */
+    let currentUID     = null;   // Firebase UID of logged-in user
+    let currentPhotoURL = '';    // Current photo URL (from Firestore)
+
+    const overlay   = document.getElementById('loading-overlay');
+    const page      = document.getElementById('page');
+    const saveBtn   = document.getElementById('save-btn');
+
+    /* ── AUTH GUARD + LOAD DATA ────────────────────────────────── */
+    requireAuth(async function (firebaseUser) {
+      currentUID = firebaseUser.uid;
+
+      try {
+        const data = await getUserDoc(currentUID);
+
+        if (data) {
+          prefillForm(data);
+        } else {
+          // Fallback: use Auth profile
+          prefillForm({
+            fullName:    firebaseUser.displayName || '',
+            email:       firebaseUser.email,
+            phoneNumber: '',
+            bio:         '',
+            photoURL:    firebaseUser.photoURL || ''
+          });
+        }
+
+        overlay.style.display = 'none';
+        page.style.display    = '';
+
+      } catch (err) {
+        showAlert('profile-alert', 'Could not load profile: ' + err.message, 'error');
+        overlay.style.display = 'none';
+        page.style.display    = '';
+      }
+    });
+
+    /* ── PREFILL FORM ──────────────────────────────────────────── */
+    function prefillForm(data) {
+      document.getElementById('fullname').value = data.fullName    || '';
+      document.getElementById('email').value    = data.email       || '';
+      document.getElementById('phone').value    = data.phoneNumber || '';
+      document.getElementById('bio').value      = data.bio         || '';
+
+      currentPhotoURL = data.photoURL || '';
+      renderAvatar(currentPhotoURL, data.fullName);
+    }
+
+    /* ── AVATAR RENDER ─────────────────────────────────────────── */
+    function renderAvatar(photoURL, name) {
+      const el = document.getElementById('avatar-display');
+      if (!el) return;
+
+      if (photoURL) {
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src    = photoURL;
+        img.alt    = 'Profile photo';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+        el.appendChild(img);
+      } else {
+        const initial = name ? name.trim().charAt(0).toUpperCase() : '?';
+        el.textContent = initial;
+      }
+    }
+
+    /* ── PHOTO UPLOAD ──────────────────────────────────────────── */
+    document.getElementById('photo-input').addEventListener('change', async function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      // Validate file type and size
+      const check = validateImageFile(file, 5);
+      if (!check.valid) {
+        showAlert('profile-alert', check.error, 'error');
+        return;
+      }
+
+      // Show progress bar
+      const barWrap = document.getElementById('upload-bar-wrap');
+      const bar     = document.getElementById('upload-bar');
+      barWrap.classList.add('show');
+      bar.style.width = '0%';
+
+      hideAlert('profile-alert');
+      showAlert('profile-alert', 'Uploading photo…', 'info');
+
+      try {
+        /* ── UPLOAD TO CLOUDINARY ─────────────────────────────── */
+        const photoURL = await uploadToCloudinary(file, function (percent) {
+          bar.style.width = percent + '%';
+        });
+
+        /* ── SAVE URL TO FIRESTORE ─────────────────────────────── */
+        await updateUserDoc(currentUID, { photoURL: photoURL });
+
+        currentPhotoURL = photoURL;
+
+        // Immediately display the new photo
+        renderAvatar(photoURL, document.getElementById('fullname').value);
+
+        bar.style.width = '100%';
+        showAlert('profile-alert', 'Photo updated successfully.', 'success');
+
+        setTimeout(function () {
+          barWrap.classList.remove('show');
+          bar.style.width = '0%';
+        }, 1500);
+
+      } catch (err) {
+        barWrap.classList.remove('show');
+        showAlert('profile-alert', 'Photo upload failed: ' + err.message, 'error');
+      }
+
+      // Reset file input so the same file can be selected again
+      this.value = '';
+    });
+
+    /* ── SAVE FORM ─────────────────────────────────────────────── */
+    document.getElementById('profile-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      saveProfile();
+    });
+
+    async function saveProfile() {
+      const fullName    = document.getElementById('fullname').value.trim();
+      const phone       = document.getElementById('phone').value.trim();
+      const bio         = document.getElementById('bio').value.trim();
+
+      // Clear previous alerts
+      hideAlert('profile-alert');
+      clearInputError(document.getElementById('fullname'));
+      clearInputError(document.getElementById('phone'));
+
+      /* ── VALIDATE ──────────────────────────────────────────── */
+      if (!isValidName(fullName)) {
+        setInputError(document.getElementById('fullname'));
+        showAlert('profile-alert', 'Enter your first and last name.', 'error');
+        return;
+      }
+      if (phone && !isValidPhone(phone)) {
+        setInputError(document.getElementById('phone'));
+        showAlert('profile-alert', 'Enter a valid phone number.', 'error');
+        return;
+      }
+
+      /* ── UPDATE FIRESTORE ──────────────────────────────────── */
+      setBtnLoading(saveBtn, 'Saving…');
+
+      try {
+        await updateUserDoc(currentUID, {
+          fullName:    fullName,
+          phoneNumber: phone,
+          bio:         bio
+        });
+
+        // Also update Firebase Auth display name
+        await firebase.auth().currentUser.updateProfile({ displayName: fullName });
+
+        clearBtnLoading(saveBtn);
+        showAlert('profile-alert', 'Profile saved successfully.', 'success');
+
+        // Go back to dashboard after short delay
+        setTimeout(function () {
+          window.location.href = 'dashboard.html';
+        }, 1200);
+
+      } catch (err) {
+        clearBtnLoading(saveBtn);
+        showAlert('profile-alert', 'Save failed: ' + err.message, 'error');
+      }
+    }
+
+    /* ── CLEAR ERRORS ON INPUT ─────────────────────────────────── */
+    bindClearError(document.getElementById('fullname'));
+    bindClearError(document.getElementById('phone'));
+  </script>
+
+</body>
+</html>

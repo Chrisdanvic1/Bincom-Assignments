@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' data: gap:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline'; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:;">
+
+  <title>MyApp - Welcome</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<!-- Run loadWelcomeData() on load to fill in the user's info from localStorage -->
+<body onload="loadWelcomeData()">
+
+  <!-- ==========================================================
+       WELCOME SCREEN
+       ========================================================== -->
+  <div class="page">
+    <div class="card">
+
+      <!-- User avatar placeholder -->
+      <div class="avatar-circle">
+        <i class="fa-solid fa-user"></i>
+      </div>
+
+      <!-- Personalized welcome message, e.g. "Welcome, John Doe!" -->
+      <h2 id="welcomeName" class="welcome-message">Welcome!</h2>
+      <p class="header-subtitle">Here are your account details</p>
+
+      <!-- User information card -->
+      <div class="form-group">
+        <div class="info-row">
+          <span class="info-label"><i class="fa-solid fa-user"></i>Full Name</span>
+          <span id="displayFullName" class="info-value">-</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label"><i class="fa-solid fa-envelope"></i>Email</span>
+          <span id="displayEmail" class="info-value">-</span>
+        </div>
+      </div>
+
+      <!-- Logout button - clears localStorage and returns to Login -->
+      <button type="button" class="btn-primary" onclick="handleLogout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

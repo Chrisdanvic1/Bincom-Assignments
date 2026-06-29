@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Dashboard — Chris Port</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       DASHBOARD SCREEN
+       • Protected — redirects to login if not signed in
+       • Reads users/{uid} from Firestore
+       • Displays: photo, full name, email, phone, bio
+       • Bottom nav links to Profile screen
+       • Logout button
+       ============================================================ -->
+
+  <!-- Full-screen loading overlay while auth + Firestore resolve -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner"></div>
+    <span>Loading your profile…</span>
+  </div>
+
+  <!-- Main content (hidden until data is ready) -->
+  <div class="page-app" id="page" style="display:none">
+
+    <!-- ── TOP NAV ──────────────────────────────────────────── -->
+    <nav class="top-nav">
+      <span class="top-nav-title">Dashboard</span>
+      <!-- Logout icon button -->
+      <button class="nav-icon-btn" id="logout-btn" title="Sign out">
+        <i class="fa fa-sign-out"></i>
+      </button>
+    </nav>
+
+    <!-- ── PROFILE HEADER ───────────────────────────────────── -->
+    <div class="profile-header">
+      <!-- Avatar: shows photo if set, initial letter otherwise -->
+      <div class="avatar-wrap">
+        <div class="avatar" id="avatar-display">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="profile-name" id="display-name">—</div>
+      <div class="profile-email" id="display-email">—</div>
+    </div>
+
+    <!-- ── PROFILE DATA ──────────────────────────────────────── -->
+    <div class="page-content">
+
+      <div class="info-section-title">Contact info</div>
+
+      <!-- Phone -->
+      <div class="info-row">
+        <div class="info-icon"><i class="fa fa-phone"></i></div>
+        <div>
+          <div class="info-label">Phone</div>
+          <div class="info-value" id="display-phone">—</div>
+        </div>
+      </div>
+
+      <!-- Email (repeated in detail card) -->
+      <div class="info-row">
+        <div class="info-icon"><i class="fa fa-envelope"></i></div>
+        <div>
+          <div class="info-label">Email</div>
+          <div class="info-value" id="display-email-detail">—</div>
+        </div>
+      </div>
+
+      <div class="info-section-title">About</div>
+
+      <!-- Bio -->
+      <div class="info-row" style="align-items:flex-start">
+        <div class="info-icon" style="margin-top:0.1rem"><i class="fa fa-quote-left"></i></div>
+        <div>
+          <div class="info-label">Bio</div>
+          <div class="info-value" id="display-bio">—</div>
+        </div>
+      </div>
+
+      <!-- Alert for errors -->
+      <div id="dash-alert" class="alert"></div>
+
+      <!-- Edit profile button -->
+      <a href="profile.html" class="btn btn-secondary mt-md" style="display:flex;text-align:center">
+        <i class="fa fa-pencil"></i> Edit Profile
+      </a>
+
+      <!-- Logout button (also in nav, but some users look here) -->
+      <button class="btn btn-danger" id="logout-btn-2">
+        <i class="fa fa-sign-out"></i> Sign Out
+      </button>
+
+    </div>
+
+    <!-- ── BOTTOM NAV ─────────────────────────────────────────── -->
+    <nav class="bottom-nav">
+      <button class="bottom-nav-item active" onclick="window.location.href='dashboard.html'">
+        <i class="fa fa-home"></i>
+        <span>Home</span>
+      </button>
+      <button class="bottom-nav-item" onclick="window.location.href='profile.html'">
+        <i class="fa fa-user"></i>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+  </div>
+
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    /* ── INIT ──────────────────────────────────────────────────── */
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+
+    const overlay = document.getElementById('loading-overlay');
+    const page    = document.getElementById('page');
+
+    /* ── AUTH GUARD ────────────────────────────────────────────── */
+    /*
+      requireAuth() (from auth.js) checks if the user is signed in.
+      If not, it redirects to index.html.
+      If yes, it calls our callback with the Firebase user object.
+    */
+    requireAuth(async function (firebaseUser) {
+      try {
+        /* ── LOAD FIRESTORE DATA ─────────────────────────────── */
+        const data = await getUserDoc(firebaseUser.uid);
+
+        if (!data) {
+          /*
+            Edge case: user exists in Auth but Firestore doc is missing.
+            (Can happen if registration was interrupted.)
+            Fall back to Auth profile data.
+          */
+          populateUI({
+            fullName:    firebaseUser.displayName || 'No name',
+            email:       firebaseUser.email,
+            phoneNumber: '',
+            bio:         '',
+            photoURL:    firebaseUser.photoURL || ''
+          });
+        } else {
+          populateUI(data);
+        }
+
+        // Hide loader, show page
+        overlay.style.display = 'none';
+        page.style.display    = '';
+
+      } catch (err) {
+        showAlert('dash-alert', 'Error loading profile: ' + err.message, 'error');
+        overlay.style.display = 'none';
+        page.style.display    = '';
+      }
+    });
+
+    /* ── POPULATE UI ───────────────────────────────────────────── */
+    function populateUI(data) {
+      // Name
+      setText('display-name', data.fullName || 'No name set');
+
+      // Email (header + detail row)
+      setText('display-email', data.email || '');
+      setText('display-email-detail', data.email || '');
+
+      // Phone
+      const phone = data.phoneNumber || '';
+      setValueOrEmpty('display-phone', phone, 'Not set');
+
+      // Bio
+      setValueOrEmpty('display-bio', data.bio, 'No bio yet. Edit your profile to add one.');
+
+      // Avatar
+      buildAvatar(data.photoURL, data.fullName);
+    }
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setValueOrEmpty(id, value, emptyText) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (value) {
+        el.textContent = value;
+        el.classList.remove('empty');
+      } else {
+        el.textContent = emptyText;
+        el.classList.add('empty');
+      }
+    }
+
+    function buildAvatar(photoURL, name) {
+      const avatarEl = document.getElementById('avatar-display');
+      if (!avatarEl) return;
+
+      if (photoURL) {
+        // Show profile photo as an <img>
+        avatarEl.innerHTML = '';
+        const img = document.createElement('img');
+        img.src    = photoURL;
+        img.alt    = name || 'Profile photo';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+        avatarEl.appendChild(img);
+      } else {
+        // Show first letter of name
+        const initial = name ? name.trim().charAt(0).toUpperCase() : '?';
+        avatarEl.textContent = initial;
+      }
+    }
+
+    /* ── LOGOUT ────────────────────────────────────────────────── */
+    document.getElementById('logout-btn').addEventListener('click', signOut);
+    document.getElementById('logout-btn-2').addEventListener('click', signOut);
+  </script>
+
+</body>
+</html>

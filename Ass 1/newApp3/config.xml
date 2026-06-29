@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.example.myapp" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+
+    <!-- Basic app information -->
+    <name>MyApp</name>
+    <description>
+        A beginner-level onboarding flow app built with Apache Cordova
+        (Splash, Login, Register, OTP Verification, Welcome).
+    </description>
+    <author email="dev@example.com" href="https://example.com">
+        Onboarding App Team
+    </author>
+
+    <!-- The www folder is the root of the app -->
+    <content src="index.html" />
+
+    <!-- Allow the app to access any URL (needed for the Font Awesome CDN) -->
+    <access origin="*" />
+
+    <!-- Allow navigation between local HTML pages -->
+    <allow-navigation href="*" />
+
+    <!-- General preferences -->
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="Orientation" value="portrait" />
+    <preference name="Fullscreen" value="false" />
+
+    <!-- Platform-specific settings -->
+    <platform name="android">
+        <preference name="AndroidXEnabled" value="true" />
+    </platform>
+
+    <platform name="ios">
+        <preference name="WKWebViewOnly" value="true" />
+    </platform>
+
+</widget>

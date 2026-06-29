@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' data: gap:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline'; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:;">
+
+  <title>MyApp - OTP Verification</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<!-- Run initOtpScreen() once the page has loaded to load the generated OTP -->
+<body onload="initOtpScreen()">
+
+  <!-- ==========================================================
+       OTP VERIFICATION SCREEN
+       ========================================================== -->
+  <div class="page">
+    <div class="card">
+
+      <!-- Branding header -->
+      <div class="header-icon">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h2 class="header-title">OTP Verification</h2>
+      <p class="header-subtitle">A 6-digit code has been generated for you</p>
+
+      <!-- Message box for verification feedback -->
+      <div id="otpMessage" class="message"></div>
+
+      <!-- Generated OTP box - hidden until "Show OTP" is pressed -->
+      <div id="otpDisplay" class="otp-display"></div>
+
+      <!-- Buttons to show / hide the generated OTP -->
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="showOtp()">
+          <i class="fa-solid fa-eye"></i> Show OTP
+        </button>
+        <button type="button" class="btn-secondary" onclick="hideOtp()">
+          <i class="fa-solid fa-eye-slash"></i> Hide OTP
+        </button>
+      </div>
+
+      <!-- OTP entry form -->
+      <form id="otpForm" onsubmit="handleOtpVerify(event)" style="margin-top: 16px;">
+        <div class="form-group">
+          <label class="form-label" for="otpInput">Enter OTP</label>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="otpInput"
+              class="form-input otp-input"
+              placeholder="------"
+              maxlength="6"
+              inputmode="numeric"
+              required>
+          </div>
+        </div>
+
+        <!-- Verify button -->
+        <button type="submit" class="btn-primary">Verify</button>
+      </form>
+
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

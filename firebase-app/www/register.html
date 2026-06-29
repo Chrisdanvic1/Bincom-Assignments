@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Register — Chris Port</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       REGISTER SCREEN
+       • Collects Full Name, Email, Phone, Password
+       • Creates Firebase Auth account
+       • Creates Firestore document at users/{uid}
+       • Redirects to dashboard on success
+       ============================================================ -->
+
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner"></div>
+    <span>Loading…</span>
+  </div>
+
+  <div class="page-auth" id="page" style="display:none">
+    <div class="card card-scroll">
+
+      <!-- Logo -->
+      <div class="logo-wrap">
+        <div class="logo-icon">
+          <i class="fa fa-rocket"></i>
+        </div>
+        <span class="logo-name">Chris Port</span>
+      </div>
+
+      <!-- Heading -->
+      <h1 class="screen-title">Create account</h1>
+      <p class="screen-sub">Fill in your details to get started.</p>
+
+      <!-- ── REGISTER FORM ───────────────────────────────────── -->
+      <form id="register-form" novalidate>
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label class="form-label" for="fullname">Full Name</label>
+          <div class="input-wrap">
+            <i class="fa fa-user"></i>
+            <input
+              type="text"
+              id="fullname"
+              class="form-input"
+              placeholder="First and last name"
+              autocomplete="name"
+              autocapitalize="words"
+            />
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <div class="input-wrap">
+            <i class="fa fa-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              class="form-input"
+              placeholder="you@example.com"
+              autocomplete="email"
+              inputmode="email"
+            />
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone number</label>
+          <div class="input-wrap">
+            <i class="fa fa-phone"></i>
+            <input
+              type="tel"
+              id="phone"
+              class="form-input"
+              placeholder="+234 800 000 0000"
+              autocomplete="tel"
+              inputmode="tel"
+            />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="password">
+            Password
+            <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">
+              — min. 6 characters
+            </span>
+          </label>
+          <div class="input-wrap">
+            <i class="fa fa-lock"></i>
+            <input
+              type="password"
+              id="password"
+              class="form-input"
+              placeholder="Create a password"
+              autocomplete="new-password"
+            />
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label class="form-label" for="confirm-password">Confirm password</label>
+          <div class="input-wrap">
+            <i class="fa fa-lock"></i>
+            <input
+              type="password"
+              id="confirm-password"
+              class="form-input"
+              placeholder="Repeat your password"
+              autocomplete="new-password"
+            />
+          </div>
+        </div>
+
+        <!-- Alert -->
+        <div id="register-alert" class="alert"></div>
+
+        <!-- Submit -->
+        <button type="submit" id="register-btn" class="btn btn-primary">
+          <i class="fa fa-user-plus"></i> Create Account
+        </button>
+
+      </form>
+
+      <!-- Link to login -->
+      <div class="link-row">
+        Already have an account? <a href="index.html">Sign in</a>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    /* ── INIT ──────────────────────────────────────────────────── */
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+
+    /* ── DOM REFS ──────────────────────────────────────────────── */
+    const nameEl     = document.getElementById('fullname');
+    const emailEl    = document.getElementById('email');
+    const phoneEl    = document.getElementById('phone');
+    const passEl     = document.getElementById('password');
+    const confirmEl  = document.getElementById('confirm-password');
+    const registerBtn = document.getElementById('register-btn');
+    const overlay    = document.getElementById('loading-overlay');
+    const page       = document.getElementById('page');
+
+    /* ── SKIP IF ALREADY LOGGED IN ─────────────────────────────── */
+    firebase.auth().onAuthStateChanged(function (user) {
+      if (user) {
+        window.location.href = 'dashboard.html';
+      } else {
+        overlay.style.display = 'none';
+        page.style.display    = '';
+      }
+    });
+
+    /* ── CLEAR ERRORS ──────────────────────────────────────────── */
+    [nameEl, emailEl, phoneEl, passEl, confirmEl].forEach(bindClearError);
+
+    /* ── FORM SUBMIT ───────────────────────────────────────────── */
+    document.getElementById('register-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      handleRegister();
+    });
+
+    async function handleRegister() {
+      const fullName    = nameEl.value.trim();
+      const email       = emailEl.value.trim();
+      const phoneNumber = phoneEl.value.trim();
+      const password    = passEl.value;
+      const confirm     = confirmEl.value;
+
+      // Clear previous state
+      hideAlert('register-alert');
+      [nameEl, emailEl, phoneEl, passEl, confirmEl].forEach(clearInputError);
+
+      /* ── VALIDATION ─────────────────────────────────────────── */
+      let valid = true;
+
+      if (!isValidName(fullName)) {
+        setInputError(nameEl);
+        showAlert('register-alert', 'Enter your first and last name.', 'error');
+        return;
+      }
+      if (!isValidEmail(email)) {
+        setInputError(emailEl);
+        showAlert('register-alert', 'Enter a valid email address.', 'error');
+        return;
+      }
+      if (!isValidPhone(phoneNumber)) {
+        setInputError(phoneEl);
+        showAlert('register-alert', 'Enter a valid phone number.', 'error');
+        return;
+      }
+      if (!isValidPassword(password)) {
+        setInputError(passEl);
+        showAlert('register-alert', 'Password must be at least 6 characters.', 'error');
+        return;
+      }
+      if (password !== confirm) {
+        setInputError(confirmEl);
+        showAlert('register-alert', 'Passwords do not match.', 'error');
+        return;
+      }
+
+      /* ── CREATE FIREBASE AUTH USER ──────────────────────────── */
+      setBtnLoading(registerBtn, 'Creating account…');
+
+      try {
+        const cred = await firebase.auth()
+          .createUserWithEmailAndPassword(email, password);
+
+        const user = cred.user;
+
+        // Update display name in Firebase Auth
+        await user.updateProfile({ displayName: fullName });
+
+        /* ── CREATE FIRESTORE DOCUMENT ──────────────────────── */
+        /*
+          Document path: users/{uid}
+          Required fields per assignment spec.
+        */
+        const db = firebase.firestore();
+        await db.collection('users').doc(user.uid).set({
+          uid:         user.uid,
+          fullName:    fullName,
+          email:       email,
+          phoneNumber: phoneNumber,
+          bio:         '',
+          photoURL:    '',
+          createdAt:   firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt:   firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        // Success — onAuthStateChanged will redirect to dashboard
+        showAlert('register-alert', 'Account created! Redirecting…', 'success');
+
+      } catch (err) {
+        clearBtnLoading(registerBtn);
+
+        const messages = {
+          'auth/email-already-in-use': 'An account with that email already exists.',
+          'auth/invalid-email':        'That email address is not valid.',
+          'auth/weak-password':        'Password is too weak. Use at least 6 characters.'
+        };
+        showAlert(
+          'register-alert',
+          messages[err.code] || 'Registration failed: ' + err.message,
+          'error'
+        );
+      }
+    }
+  </script>
+
+</body>
+</html>

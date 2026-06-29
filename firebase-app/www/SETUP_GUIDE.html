@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Setup Guide — Chris Port Firebase App</title>
+<style>
+  :root {
+    --bg: #0d1117; --card: #161b22; --border: #30363d;
+    --blue: #4f6ef7; --green: #3fb950; --yellow: #d29922;
+    --text: #e6edf3; --sub: #8b949e; --muted: #484f58;
+    --red: #f85149;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  .container { max-width: 740px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .subtitle { color: var(--sub); font-size: 0.9rem; margin-bottom: 2.5rem; }
+  h2 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 0.9rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 0.95rem; font-weight: 700; margin: 1.25rem 0 0.5rem; color: var(--sub); text-transform: uppercase; letter-spacing: 0.07em; }
+  p  { font-size: 0.9rem; color: var(--sub); margin-bottom: 0.65rem; }
+  ol, ul { padding-left: 1.4rem; font-size: 0.9rem; color: var(--sub); }
+  li { margin-bottom: 0.4rem; }
+  strong { color: var(--text); font-weight: 600; }
+  code {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 5px; padding: 0.15rem 0.45rem;
+    font-family: 'Courier New', monospace; font-size: 0.83rem;
+    color: var(--green);
+  }
+  pre {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem 1.1rem;
+    overflow-x: auto; font-family: 'Courier New', monospace;
+    font-size: 0.82rem; color: var(--green); margin: 0.75rem 0 1rem;
+    line-height: 1.6;
+  }
+  .step {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--blue); color: #fff;
+    font-size: 0.75rem; font-weight: 700;
+    margin-right: 0.6rem; flex-shrink: 0; vertical-align: middle;
+  }
+  .step-title { font-weight: 600; color: var(--text); font-size: 0.9rem; }
+  .note {
+    background: #0f1f38; border: 1px solid #1a3055;
+    border-radius: 8px; padding: 0.75rem 1rem;
+    font-size: 0.84rem; color: #79c0ff; margin: 0.75rem 0;
+  }
+  .warn {
+    background: #2b2000; border: 1px solid #4a3800;
+    border-radius: 8px; padding: 0.75rem 1rem;
+    font-size: 0.84rem; color: var(--yellow); margin: 0.75rem 0;
+  }
+  .file-tree {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem 1.25rem;
+    font-family: 'Courier New', monospace; font-size: 0.82rem;
+    color: var(--sub); line-height: 1.9;
+  }
+  .file-tree .dir  { color: var(--blue); }
+  .file-tree .file { color: var(--green); }
+  .file-tree .note { background: none; border: none; color: var(--muted); padding: 0; margin: 0; font-size: 0.78rem; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>🔥 Firebase App — Setup Guide</h1>
+  <p class="subtitle">Complete instructions to connect Firebase, Firestore, Google Auth, and Cloudinary to your Cordova app.</p>
+
+  <!-- ============================================================ -->
+  <h2>1. Project File Structure</h2>
+  <p>Place all files inside your Cordova project's <code>www/</code> folder:</p>
+
+  <div class="file-tree">
+    <span class="dir">www/</span><br>
+    ├── <span class="file">index.html</span>        <span class="note"># Login screen</span><br>
+    ├── <span class="file">register.html</span>     <span class="note"># Register screen</span><br>
+    ├── <span class="file">dashboard.html</span>    <span class="note"># Dashboard screen</span><br>
+    ├── <span class="file">profile.html</span>      <span class="note"># Profile edit screen</span><br>
+    ├── <span class="dir">css/</span><br>
+    │   └── <span class="file">style.css</span><br>
+    └── <span class="dir">js/</span><br>
+        ├── <span class="file">firebase-config.js</span>  <span class="note"># ← EDIT THIS</span><br>
+        ├── <span class="file">auth.js</span>             <span class="note"># Shared auth helpers</span><br>
+        ├── <span class="file">cloudinary.js</span>       <span class="note"># ← EDIT THIS</span><br>
+        ├── <span class="file">register.js</span><br>
+        ├── <span class="file">dashboard.js</span><br>
+        └── <span class="file">profile.js</span>
+  </div>
+
+  <div class="note">
+    ℹ️ The two files you <strong>must edit</strong> before the app works are
+    <code>js/firebase-config.js</code> and <code>js/cloudinary.js</code>.
+    Every value to fill in is explained in the sections below.
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>2. Firebase — Create a Project</h2>
+
+  <div class="step">
+    <span class="step-num">1</span>
+    <span class="step-title">Open <a href="https://console.firebase.google.com" style="color:var(--blue)">console.firebase.google.com</a></span>
+    <p style="margin-top:0.5rem">Sign in with your Google account and click <strong>Add project</strong>.</p>
+  </div>
+  <div class="step">
+    <span class="step-num">2</span>
+    <span class="step-title">Name the project</span>
+    <p style="margin-top:0.5rem">e.g. <strong>chris-port</strong>. Disable Google Analytics if you don't need it. Click <strong>Create project</strong>.</p>
+  </div>
+  <div class="step">
+    <span class="step-num">3</span>
+    <span class="step-title">Register a Web App</span>
+    <p style="margin-top:0.5rem">On the project overview page, click the <strong>Web ( &lt;/&gt; )</strong> icon. Give the app a nickname, e.g. <em>Chris Port Web</em>. Click <strong>Register app</strong>.</p>
+  </div>
+  <div class="step">
+    <span class="step-num">4</span>
+    <span class="step-title">Copy the config object</span>
+    <p style="margin-top:0.5rem">Firebase shows you a <code>firebaseConfig</code> object. Copy each value into <code>js/firebase-config.js</code>:</p>
+    <pre>
+const firebaseConfig = {
+  apiKey:            "AIzaSy...",        // copy from Firebase
+  authDomain:        "chris-port.firebaseapp.com",
+  projectId:         "chris-port",
+  storageBucket:     "chris-port.appspot.com",
+  messagingSenderId: "123456789",
+  appId:             "1:123456789:web:abc123"
+};</pre>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>3. Firebase — Enable Email/Password Authentication</h2>
+
+  <ol>
+    <li>In the Firebase console left menu, click <strong>Build → Authentication</strong>.</li>
+    <li>Click <strong>Get started</strong> if shown.</li>
+    <li>Go to the <strong>Sign-in method</strong> tab.</li>
+    <li>Click <strong>Email/Password</strong> → toggle <strong>Enable</strong> → <strong>Save</strong>.</li>
+  </ol>
+
+  <!-- ============================================================ -->
+  <h2>4. Firebase — Enable Google Authentication</h2>
+
+  <ol>
+    <li>Still on <strong>Authentication → Sign-in method</strong>.</li>
+    <li>Click <strong>Google</strong>.</li>
+    <li>Toggle <strong>Enable</strong>.</li>
+    <li>Set a <strong>Project support email</strong> (your Gmail).</li>
+    <li>Click <strong>Save</strong>.</li>
+  </ol>
+
+  <div class="warn">
+    ⚠️ <strong>Cordova + Google Sign-In:</strong> Google's sign-in popup requires
+    the page to be served from an authorised domain. For testing in the browser,
+    add <code>localhost</code> to <strong>Authentication → Settings → Authorized domains</strong>.
+    On a real Android device, the <code>file://</code> origin also needs to be added,
+    or use the <strong>cordova-plugin-googleplus</strong> plugin for native Google Sign-In.
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>5. Firebase — Create Firestore Database</h2>
+
+  <ol>
+    <li>In the left menu click <strong>Build → Firestore Database</strong>.</li>
+    <li>Click <strong>Create database</strong>.</li>
+    <li>Choose <strong>Start in test mode</strong> (we'll add proper rules next).</li>
+    <li>Pick a Cloud Firestore location closest to your users (e.g. <code>europe-west1</code>). Click <strong>Done</strong>.</li>
+  </ol>
+
+  <!-- ============================================================ -->
+  <h2>6. Firestore Security Rules</h2>
+
+  <p>Go to <strong>Firestore → Rules</strong> tab and replace the content with:</p>
+
+  <pre>
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users can only read and write their OWN document.
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+    }
+  }
+}</pre>
+
+  <p>Click <strong>Publish</strong>. These rules mean:</p>
+  <ul>
+    <li>A user must be signed in (<code>request.auth != null</code>).</li>
+    <li>They can only access the document whose ID matches their own UID.</li>
+    <li>No other user — or unauthenticated visitor — can read or write it.</li>
+  </ul>
+
+  <!-- ============================================================ -->
+  <h2>7. Cloudinary — Create Account &amp; Upload Preset</h2>
+
+  <div class="step">
+    <span class="step-num">1</span>
+    <span class="step-title">Create a free Cloudinary account</span>
+    <p style="margin-top:0.5rem">Go to <a href="https://cloudinary.com" style="color:var(--blue)">cloudinary.com</a> → <strong>Sign Up Free</strong>. No credit card required.</p>
+  </div>
+  <div class="step">
+    <span class="step-num">2</span>
+    <span class="step-title">Find your Cloud Name</span>
+    <p style="margin-top:0.5rem">After logging in, your dashboard shows your <strong>Cloud name</strong> at the top (e.g. <code>dxyz1234</code>). Copy it.</p>
+  </div>
+  <div class="step">
+    <span class="step-num">3</span>
+    <span class="step-title">Create an unsigned upload preset</span>
+    <ol style="margin-top:0.5rem">
+      <li>Click your avatar (top right) → <strong>Settings</strong>.</li>
+      <li>Click the <strong>Upload</strong> tab.</li>
+      <li>Scroll to <strong>Upload presets</strong> → <strong>Add upload preset</strong>.</li>
+      <li>Set <strong>Signing mode</strong> to <strong>Unsigned</strong>.</li>
+      <li>Give it a name, e.g. <code>chris_port_uploads</code>.</li>
+      <li>Click <strong>Save</strong>.</li>
+    </ol>
+  </div>
+  <div class="step">
+    <span class="step-num">4</span>
+    <span class="step-title">Paste values into <code>js/cloudinary.js</code></span>
+    <pre>
+const CLOUDINARY_CLOUD_NAME    = 'dxyz1234';           // your cloud name
+const CLOUDINARY_UPLOAD_PRESET = 'chris_port_uploads'; // your preset name</pre>
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>8. How Everything Connects</h2>
+
+  <pre>
+User opens app
+  │
+  ├─ index.html loads Firebase SDK via CDN &lt;script&gt; tags
+  ├─ firebase-config.js initialises firebase.initializeApp(config)
+  │
+  ├─ LOGIN (Email/Password)
+  │     firebase.auth().signInWithEmailAndPassword(email, pass)
+  │     → success: onAuthStateChanged fires → redirect to dashboard
+  │
+  ├─ LOGIN (Google)
+  │     firebase.auth().signInWithPopup(GoogleAuthProvider)
+  │     → first login: creates users/{uid} doc in Firestore
+  │     → redirect to dashboard
+  │
+  ├─ REGISTER
+  │     firebase.auth().createUserWithEmailAndPassword(email, pass)
+  │     → firebase.firestore().collection('users').doc(uid).set({...})
+  │     → redirect to dashboard
+  │
+  ├─ DASHBOARD (protected)
+  │     firebase.auth().onAuthStateChanged → no user → redirect login
+  │     firebase.firestore().collection('users').doc(uid).get()
+  │     → render data to DOM
+  │
+  ├─ PROFILE EDIT (protected)
+  │     Load existing data from Firestore
+  │     Photo change → uploadToCloudinary(file) → returns secure_url
+  │                  → updateDoc users/{uid} { photoURL: secure_url }
+  │     Save form    → updateDoc users/{uid} { fullName, phone, bio }
+  │
+  └─ LOGOUT
+        firebase.auth().signOut() → redirect to index.html</pre>
+
+  <!-- ============================================================ -->
+  <h2>9. Running in Cordova</h2>
+
+  <h3>Place files</h3>
+  <pre>
+# From your Cordova project root:
+# Delete default www contents, paste the downloaded files in.
+# Your www/ should match the file tree shown in Section 1.</pre>
+
+  <h3>Add Android platform &amp; run</h3>
+  <pre>
+cd your-cordova-project
+cordova platform add android   # only needed once
+cordova run android            # builds APK + installs on device/emulator</pre>
+
+  <h3>Test in browser first (faster)</h3>
+  <pre>
+cordova platform add browser   # only needed once
+cordova run browser            # opens at localhost:8000</pre>
+
+  <h3>Required Cordova config.xml settings</h3>
+  <p>Open <code>config.xml</code> and make sure these are present so Firebase CDN scripts can be loaded:</p>
+  <pre>
+&lt;allow-navigation href="*" /&gt;
+&lt;allow-intent href="http://*/*" /&gt;
+&lt;allow-intent href="https://*/*" /&gt;
+
+&lt;!-- Content Security Policy --&gt;
+&lt;meta http-equiv="Content-Security-Policy"
+  content="default-src 'self' 'unsafe-inline' 'unsafe-eval'
+           https://*.googleapis.com
+           https://*.gstatic.com
+           https://*.firebaseio.com
+           https://*.firebaseapp.com
+           https://api.cloudinary.com
+           data: blob:;"&gt;</pre>
+
+  <div class="note">
+    ℹ️ Add that <code>&lt;meta&gt;</code> tag inside the <code>&lt;head&gt;</code> of each HTML file,
+    OR set it in <code>config.xml</code> under the <code>&lt;platform name="android"&gt;</code> block.
+  </div>
+
+  <!-- ============================================================ -->
+  <h2>10. Common Errors &amp; Fixes</h2>
+
+  <div class="step">
+    <span class="step-title">❌ "Firebase: No Firebase App '[DEFAULT]'"</span>
+    <p style="margin-top:0.4rem">You forgot to call <code>firebase.initializeApp(window.FIREBASE_CONFIG)</code> in that page's script block, or <code>firebase-config.js</code> was not loaded first.</p>
+  </div>
+  <div class="step">
+    <span class="step-title">❌ "auth/api-key-not-valid"</span>
+    <p style="margin-top:0.4rem">Your <code>apiKey</code> in <code>firebase-config.js</code> is wrong. Re-copy from Firebase Console → Project Settings → Your apps.</p>
+  </div>
+  <div class="step">
+    <span class="step-title">❌ Google Sign-In popup closes immediately</span>
+    <p style="margin-top:0.4rem">Your domain is not authorised. Go to Firebase → Authentication → Settings → Authorized domains → Add <code>localhost</code>.</p>
+  </div>
+  <div class="step">
+    <span class="step-title">❌ Cloudinary upload returns 400</span>
+    <p style="margin-top:0.4rem">The upload preset is set to <strong>Signed</strong> instead of <strong>Unsigned</strong>. Go to Cloudinary Settings → Upload → find your preset → change to Unsigned → Save.</p>
+  </div>
+  <div class="step">
+    <span class="step-title">❌ "Missing or insufficient permissions" in Firestore</span>
+    <p style="margin-top:0.4rem">Your Firestore rules are blocking the request. Double-check you published the rules from Section 6, and that the user is actually signed in when the request fires.</p>
+  </div>
+  <div class="step">
+    <span class="step-title">❌ Blank screen / scripts not loading in Cordova</span>
+    <p style="margin-top:0.4rem">Add the Content-Security-Policy meta tag shown in Section 9 to every HTML file's <code>&lt;head&gt;</code>.</p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="initial-scale=1, width=device-width, viewport-fit=cover, user-scalable=no"
+    />
+
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' data: gap:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline'; font-src 'self' https://cdnjs.cloudflare.com; img-src 'self' data:;"
+    />
+
+    <title>MyApp - Splash</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+  </head>
+  <body class="splash-screen">
+    <div class="splash-container">
+      <div class="logo-placeholder">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+      </div>
+
+      <h1 class="app-name">Chris App</h1>
+
+      <p class="app-tagline">Simple onboarding App</p>
+
+      <div class="splash-loader"></div>
+    </div>
+
+    <script src="js/app.js"></script>
+
+    <script>
+      setTimeout(function () {
+        window.location.href = "login.html";
+      }, 4000);
+    </script>
+  </body>
+</html>

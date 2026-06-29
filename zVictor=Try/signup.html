@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <h1>Sign Up</h1>
+    <form>
+      <label for="signup-name">Full Name:</label>
+      <input type="text" id="signup-name" placeholder="John Doe" required />
+      <label for="signup-email">Email:</label>
+      <input
+        type="email"
+        id="signup-email"
+        placeholder="example123@gmail.com"
+        required
+      />
+      <label for="signup-password">Password:</label>
+      <input
+        type="password"
+        id="signup-password"
+        placeholder="********"
+        required
+      />
+    </form>
+    <button id="signup-btn">Sign Up</button>
+    <div id="error-box"></div>
+    <p id="ok1"></p>
+
+    <script type="module" src="./Js/signup.js"></script>
+  </body>
+</html>

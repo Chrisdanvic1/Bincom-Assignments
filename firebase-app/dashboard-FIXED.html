@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Dashboard — Chris Port</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner"></div>
+    <span>Loading profile…</span>
+  </div>
+
+  <div class="page-app" id="page" style="display:none">
+
+    <nav class="top-nav">
+      <span class="top-nav-title">Dashboard</span>
+      <button class="nav-icon-btn" id="logout-btn" title="Sign out">
+        <i class="fa fa-sign-out"></i>
+      </button>
+    </nav>
+
+    <div class="profile-header">
+      <div class="avatar-wrap">
+        <div class="avatar" id="avatar-display"></div>
+      </div>
+      <div class="profile-name"  id="display-name">—</div>
+      <div class="profile-email" id="display-email">—</div>
+    </div>
+
+    <div class="page-content">
+
+      <!--
+        This panel appears when the user is authenticated but
+        has no Firestore document. It explains the likely cause
+        and how to fix it.
+      -->
+      <div id="missing-doc-panel" style="
+        display:none;
+        background:#2b2000;
+        border:1px solid #4a3800;
+        border-radius:8px;
+        padding:0.9rem 1rem;
+        margin-bottom:1rem;
+        font-size:0.83rem;
+        color:#d29922">
+        <strong><i class="fa fa-warning"></i> Profile not found in Firestore</strong>
+        <p style="margin-top:0.5rem;color:#8b949e;line-height:1.55">
+          Your Firebase account exists but the Firestore document is missing.
+          This happens when the Firestore write failed during registration
+          (usually a network drop or a Security Rules problem).<br><br>
+          <strong style="color:#d29922">Quick fix:</strong>
+          Go to <strong>Edit Profile</strong> below and tap <strong>Save Changes</strong>
+          — this will create the missing document automatically.
+        </p>
+      </div>
+
+      <div id="dash-alert" class="alert"></div>
+
+      <div class="info-section-title">Contact info</div>
+
+      <div class="info-row">
+        <div class="info-icon"><i class="fa fa-phone"></i></div>
+        <div>
+          <div class="info-label">Phone</div>
+          <div class="info-value" id="display-phone">—</div>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-icon"><i class="fa fa-envelope"></i></div>
+        <div>
+          <div class="info-label">Email</div>
+          <div class="info-value" id="display-email-detail">—</div>
+        </div>
+      </div>
+
+      <div class="info-section-title">About</div>
+
+      <div class="info-row" style="align-items:flex-start">
+        <div class="info-icon" style="margin-top:0.1rem"><i class="fa fa-quote-left"></i></div>
+        <div>
+          <div class="info-label">Bio</div>
+          <div class="info-value" id="display-bio">—</div>
+        </div>
+      </div>
+
+      <a href="profile.html" class="btn btn-secondary mt-md" style="display:flex">
+        <i class="fa fa-pencil"></i> Edit Profile
+      </a>
+
+      <button class="btn btn-danger" id="logout-btn-2">
+        <i class="fa fa-sign-out"></i> Sign Out
+      </button>
+
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="bottom-nav-item active" onclick="window.location.href='dashboard.html'">
+        <i class="fa fa-home"></i><span>Home</span>
+      </button>
+      <button class="bottom-nav-item" onclick="window.location.href='profile.html'">
+        <i class="fa fa-user"></i><span>Profile</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    initFirebase();
+
+    var overlay = document.getElementById('loading-overlay');
+    var page    = document.getElementById('page');
+
+    requireAuth(function (firebaseUser) {
+      getUserDoc(firebaseUser.uid)
+        .then(function (data) {
+          overlay.style.display = 'none';
+          page.style.display    = '';
+
+          if (!data) {
+            /*
+              No Firestore document.
+              Show the missing-doc panel so the user understands
+              what happened, and fall back to Auth data for display.
+            */
+            document.getElementById('missing-doc-panel').style.display = 'block';
+            populateUI({
+              fullName:    firebaseUser.displayName || firebaseUser.email,
+              email:       firebaseUser.email,
+              phoneNumber: '',
+              bio:         '',
+              photoURL:    firebaseUser.photoURL || ''
+            });
+          } else {
+            populateUI(data);
+          }
+        })
+        .catch(function (err) {
+          overlay.style.display = 'none';
+          page.style.display    = '';
+
+          var msg = err.message || 'Unknown error';
+          if (err.code === 'permission-denied') {
+            msg = 'Permission denied. Open Firebase Console → Firestore → Rules and make sure ' +
+                  'authenticated users can read their own document (users/{uid}).';
+          } else if (err.code === 'unavailable') {
+            msg = 'Firestore is offline. Check your internet connection and reload.';
+          }
+          showAlert('dash-alert', '<strong>Firestore error:</strong> ' + msg, 'error');
+        });
+    });
+
+    function populateUI(data) {
+      setText('display-name',         data.fullName    || 'No name');
+      setText('display-email',        data.email       || '');
+      setText('display-email-detail', data.email       || '');
+      setOrEmpty('display-phone', data.phoneNumber, 'Not set');
+      setOrEmpty('display-bio',   data.bio,         'No bio yet — tap Edit Profile to add one.');
+      buildAvatar(data.photoURL, data.fullName);
+    }
+
+    function setText(id, text) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setOrEmpty(id, value, placeholder) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (value) {
+        el.textContent = value;
+        el.classList.remove('empty');
+      } else {
+        el.textContent = placeholder;
+        el.classList.add('empty');
+      }
+    }
+
+    function buildAvatar(photoURL, name) {
+      var el = document.getElementById('avatar-display');
+      if (!el) return;
+      if (photoURL) {
+        el.innerHTML = '';
+        var img = document.createElement('img');
+        img.src = photoURL;
+        img.alt = name || 'Profile photo';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+        el.appendChild(img);
+      } else {
+        el.textContent = name ? name.trim().charAt(0).toUpperCase() : '?';
+      }
+    }
+
+    document.getElementById('logout-btn').addEventListener('click', signOut);
+    document.getElementById('logout-btn-2').addEventListener('click', signOut);
+  </script>
+
+</body>
+</html>

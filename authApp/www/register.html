@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d1117" />
+    <title>Register — Chris Port</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="spinner"></div>
+      <span>Loading…</span>
+    </div>
+
+    <div class="page-auth" id="page" style="display: none">
+      <div class="card card-scroll">
+        <h1 class="screen-title">Create account</h1>
+        <p class="screen-sub">Fill in your details to get started.</p>
+
+        <form id="register-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="fullname">Full Name</label>
+            <div class="input-wrap">
+              <i class="fa fa-user"></i>
+              <input
+                type="text"
+                id="fullname"
+                class="form-input"
+                placeholder="John Doe"
+                autocomplete="name"
+                autocapitalize="words"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email address</label>
+            <div class="input-wrap">
+              <i class="fa fa-envelope"></i>
+              <input
+                type="email"
+                id="email"
+                class="form-input"
+                placeholder="you@example.com"
+                autocomplete="email"
+                inputmode="email"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone number</label>
+            <div class="input-wrap">
+              <i class="fa fa-phone"></i>
+              <input
+                type="tel"
+                id="phone"
+                class="form-input"
+                placeholder="+234 800 000 0000"
+                autocomplete="tel"
+                inputmode="tel"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">
+              Password
+              <span
+                style="
+                  font-weight: 400;
+                  text-transform: none;
+                  letter-spacing: 0;
+                  color: var(--text-muted);
+                "
+              >
+                — min. 6 characters
+              </span>
+            </label>
+            <div class="input-wrap">
+              <i class="fa fa-lock"></i>
+              <input
+                type="password"
+                id="password"
+                class="form-input"
+                placeholder="Create a password"
+                autocomplete="new-password"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="confirm-password"
+              >Confirm password</label
+            >
+            <div class="input-wrap">
+              <i class="fa fa-lock"></i>
+              <input
+                type="password"
+                id="confirm-password"
+                class="form-input"
+                placeholder="Repeat your password"
+                autocomplete="new-password"
+              />
+            </div>
+          </div>
+
+          <div id="register-alert" class="alert"></div>
+
+          <button type="submit" id="register-btn" class="btn btn-primary">
+            Create Account
+          </button>
+        </form>
+
+        <div class="link-row">
+          Already have an account? <a href="index.html">Sign in</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+      /* FIX: safe init — won't crash if SDK already initialised */
+      initFirebase();
+
+      var nameEl = document.getElementById("fullname");
+      var emailEl = document.getElementById("email");
+      var phoneEl = document.getElementById("phone");
+      var passEl = document.getElementById("password");
+      var confirmEl = document.getElementById("confirm-password");
+      var registerBtn = document.getElementById("register-btn");
+      var overlay = document.getElementById("loading-overlay");
+      var page = document.getElementById("page");
+
+      /*
+      FIX: Track whether registration is in progress.
+      The old code let onAuthStateChanged fire as soon as the Auth
+      account was created (before the Firestore .set() finished),
+      which redirected the user to dashboard before the doc existed.
+      We block that redirect while firestoreWritePending is true.
+    */
+      var firestoreWritePending = false;
+
+      var authChecked = false;
+      firebase.auth().onAuthStateChanged(function (user) {
+        if (authChecked) return;
+        authChecked = true;
+
+        if (user && !firestoreWritePending) {
+          /* Already logged in from a previous session — go to dashboard */
+          window.location.href = "dashboard.html";
+        } else if (!user) {
+          overlay.style.display = "none";
+          page.style.display = "";
+        } else {
+          /* user exists but firestoreWritePending — let registration code handle redirect */
+          overlay.style.display = "none";
+          page.style.display = "";
+        }
+      });
+
+      [nameEl, emailEl, phoneEl, passEl, confirmEl].forEach(bindClearError);
+
+      document
+        .getElementById("register-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          handleRegister();
+        });
+
+      function handleRegister() {
+        var fullName = nameEl.value.trim();
+        var email = emailEl.value.trim();
+        var phoneNumber = phoneEl.value.trim();
+        var password = passEl.value;
+        var confirm = confirmEl.value;
+
+        hideAlert("register-alert");
+        [nameEl, emailEl, phoneEl, passEl, confirmEl].forEach(clearInputError);
+
+        /* Validation */
+        if (!isValidName(fullName)) {
+          setInputError(nameEl);
+          showAlert(
+            "register-alert",
+            "Enter your first and last name.",
+            "error",
+          );
+          return;
+        }
+        if (!isValidEmail(email)) {
+          setInputError(emailEl);
+          showAlert("register-alert", "Enter a valid email address.", "error");
+          return;
+        }
+        if (!isValidPhone(phoneNumber)) {
+          setInputError(phoneEl);
+          showAlert(
+            "register-alert",
+            "Enter a valid phone number (at least 7 digits).",
+            "error",
+          );
+          return;
+        }
+        if (!isValidPassword(password)) {
+          setInputError(passEl);
+          showAlert(
+            "register-alert",
+            "Password must be at least 6 characters.",
+            "error",
+          );
+          return;
+        }
+        if (password !== confirm) {
+          setInputError(confirmEl);
+          showAlert("register-alert", "Passwords do not match.", "error");
+          return;
+        }
+
+        setBtnLoading(registerBtn, "Creating account…");
+
+        /*
+        FIX: Set the flag BEFORE calling createUserWithEmailAndPassword.
+        This stops onAuthStateChanged from redirecting mid-write.
+      */
+        firestoreWritePending = true;
+
+        firebase
+          .auth()
+          .createUserWithEmailAndPassword(email, password)
+          .then(function (cred) {
+            var user = cred.user;
+
+            /* Update Auth display name */
+            return user
+              .updateProfile({ displayName: fullName })
+              .then(function () {
+                /*
+                FIX: Use createUserDoc() from auth.js which uses set()
+                not update() — works even if the doc doesn't exist yet.
+              */
+                return createUserDoc(user.uid, {
+                  fullName: fullName,
+                  email: email,
+                  phoneNumber: phoneNumber,
+                  bio: "",
+                  photoURL: "",
+                });
+              })
+              .then(function () {
+                /* Firestore write succeeded — now safe to navigate */
+                firestoreWritePending = false;
+                showAlert(
+                  "register-alert",
+                  "Account created! Redirecting…",
+                  "success",
+                );
+                setTimeout(function () {
+                  window.location.href = "dashboard.html";
+                }, 800);
+              });
+          })
+          .catch(function (err) {
+            firestoreWritePending = false;
+            clearBtnLoading(registerBtn);
+            var messages = {
+              "auth/email-already-in-use":
+                "An account with that email already exists.",
+              "auth/invalid-email": "That email address is not valid.",
+              "auth/weak-password":
+                "Password is too weak. Use at least 6 characters.",
+            };
+            showAlert(
+              "register-alert",
+              messages[err.code] || "Registration failed: " + err.message,
+              "error",
+            );
+          });
+      }
+    </script>
+  </body>
+</html>
