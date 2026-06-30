@@ -34,7 +34,7 @@ async function authLogin() {
       console.log("Resend Tab shown");
     } else {
       setTimeout(function () {
-        window.location.href = "../dashboard.html";
+        window.location.href = "dashboard.html";
       }, 2000);
     }
   } catch (error) {
