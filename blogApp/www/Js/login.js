@@ -14,8 +14,7 @@ async function authLogin() {
   const emailINP = document.getElementById("login-email");
   const passwordINP = document.getElementById("login-password");
 
-  // Inputs Value
-  const email = emailINP.value.trim();
+  // const email = emailINP.'e.trim();
   const password = passwordINP.value.trim();
   try {
     const userCredential = await signInWithEmailAndPassword(
