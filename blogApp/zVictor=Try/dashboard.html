@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+
+    <link rel="stylesheet" href="./css/dashboard.css" />
+  </head>
+  <body>
+    <header>
+      <div class="profile">
+        <img
+          src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff"
+          alt="profile"
+          id="profile-img"
+        />
+
+        <div>
+          <h3 id="welcome">Welcome</h3>
+          <small>Latest Posts</small>
+        </div>
+      </div>
+
+      <button id="logout-btn">Logout</button>
+    </header>
+
+    <main id="posts-container">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">📝</div>
+
+        <h2>No Posts Yet</h2>
+
+        <p>Create your first blog post.</p>
+      </div>
+    </main>
+
+    <button id="add-post-btn">+</button>
+
+    <div id="post-modal">
+      <div class="modal">
+        <h2>Create Post</h2>
+
+        <input type="text" id="post-title" placeholder="Post title" />
+
+        <textarea
+          id="post-description"
+          placeholder="Write something..."
+        ></textarea>
+
+        <label class="upload-box">
+          Upload Image
+
+          <input type="file" id="post-image" accept="image/*" />
+        </label>
+
+        <img id="preview-image" src="" alt="Preview" />
+
+        <div class="modal-buttons">
+          <button id="cancel-post">Cancel</button>
+
+          <button id="publish-post">Publish</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./Js/dashboard.js"></script>
+  </body>
+</html>

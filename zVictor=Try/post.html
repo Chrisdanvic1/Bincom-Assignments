@@ -1,22 +1,30 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blog Post</title>
+
     <link rel="stylesheet" href="./css/post.css" />
   </head>
 
   <body>
-    <button id="back-btn">← Back</button>
+    <header>
+      <button id="back-btn">← Back</button>
+    </header>
 
-    <h1 id="title"></h1>
+    <main class="post-container">
+      <img id="post-image" class="post-image" style="display: none" />
 
-    <p id="author"></p>
+      <h1 id="post-title"></h1>
 
-    <p id="date"></p>
+      <div class="post-top">
+        <span id="post-author"></span>
+        <span id="post-date"></span>
+      </div>
 
-    <img id="image" width="400" />
-
-    <p id="content"></p>
+      <p id="post-content"></p>
+    </main>
 
     <script type="module" src="./Js/post.js"></script>
   </body>

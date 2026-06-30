@@ -12,6 +12,9 @@ import {
   signOut,
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
+const CLOUDINARY_CLOUD_NAME = "dt9cijn9v";
+const CLOUDINARY_UPLOAD_PRESET = "chris_port_upload";
+
 onAuthStateChanged(auth, (user) => {
   if (!user) {
     window.location.href = "index.html";
@@ -64,38 +67,87 @@ const emptyState = document.getElementById("empty-state");
 const postTINP = document.getElementById("post-title");
 const postDesINP = document.getElementById("post-description");
 
+async function uploadImage(file) {
+  const formData = new FormData();
+
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+    {
+      method: "POST",
+      body: formData,
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Image upload failed");
+  }
+
+  const data = await response.json();
+
+  return data.secure_url;
+}
 async function post() {
   const postT = postTINP.value.trim();
   const postDes = postDesINP.value.trim();
+
+  const words = postDes.split(/\s+/);
+
+  const file = imageInput.files[0];
+
   try {
     const user = auth.currentUser;
+
     if (!user) {
       window.location.href = "index.html";
       return;
     }
 
-    if (postT === "" || postDes === "") {
-      console.log("error");
+    if (postT.length < 10) {
+      alert("Title must contain at least 10 characters.");
       return;
-    } else {
-      const uid = user.uid;
-      const displayName = user.displayName;
-      const docRef = await addDoc(collection(db, "posts"), {
-        title: postT,
-        content: postDes,
-        bloggerId: uid,
-        bloggerName: displayName,
-        image: "",
-        createdAt: serverTimestamp(),
-      });
-      console.log(docRef.id);
-      console.log("Firestore post saved");
-      closeModal();
     }
+
+    if (words.length < 40) {
+      alert("Description must contain at least 40 words.");
+      return;
+    }
+
+    let imageURL = "";
+
+    if (file) {
+      publishBtn.disabled = true;
+      publishBtn.textContent = "Uploading Image...";
+
+      imageURL = await uploadImage(file);
+    }
+
+    publishBtn.textContent = "Publishing...";
+
+    const docRef = await addDoc(collection(db, "posts"), {
+      title: postT,
+      content: postDes,
+      bloggerId: user.uid,
+      bloggerName: user.displayName,
+      image: imageURL,
+      createdAt: serverTimestamp(),
+    });
+
+    console.log(docRef.id);
+
+    publishBtn.disabled = false;
+    publishBtn.textContent = "Publish";
+
+    closeModal();
+
+    console.log("Post Published");
   } catch (error) {
-    console.log(error.code);
-    console.log(error.message);
-    // ..
+    publishBtn.disabled = false;
+    publishBtn.textContent = "Publish";
+
+    console.log(error);
   }
 }
 
@@ -119,12 +171,6 @@ onSnapshot(q, (snapshot) => {
   if (snapshot.empty) {
     emptyState.style.display = "block";
     return;
-  } else if (words.length < 40) {
-    console.log("Description must contain at least 40 words.");
-    return;
-  } else if (postDes.length < 40) {
-    console.log("Description must contain at least 40 characters.");
-    return;
   }
 
   emptyState.style.display = "none";
@@ -138,27 +184,25 @@ onSnapshot(q, (snapshot) => {
 
     const shortContent =
       post.content.length > 45
-        ? post.content.slice(0, 45) + "..."
+        ? post.content.substring(0, 45) + "..."
         : post.content;
 
-    const imageHTML = post.image
-      ? `<img src="${post.image}" class="post-image">`
-      : "";
-
     container.innerHTML += `
-      <div class="post" data-id="${doc.id}">
-          ${imageHTML}
+<div class="post" data-id="${doc.id}">
 
-          <h2>${post.title}</h2>
+    ${post.image ? `<img src="${post.image}" class="post-image">` : ""}
 
-          <div style="display:flex;justify-content:space-between">
-              <small>${post.bloggerName}</small>
-              <small>${date}</small>
-          </div>
+    <h2>${post.title}</h2>
 
-          <p>${shortContent}</p>
-      </div>
-    `;
+    <div class="post-top">
+        <span>${post.bloggerName}</span>
+        <span>${date}</span>
+    </div>
+
+    <p>${shortContent}</p>
+
+</div>
+`;
   });
 
   document.querySelectorAll(".post").forEach((postCard) => {

@@ -1,4 +1,5 @@
 import { auth, db } from "./firebase.js";
+
 import {
   collection,
   addDoc,
@@ -7,125 +8,273 @@ import {
   orderBy,
   onSnapshot,
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
 import {
   onAuthStateChanged,
   signOut,
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
+const CLOUDINARY_CLOUD_NAME = "dt9cijn9v";
+const CLOUDINARY_UPLOAD_PRESET = "chris_port_upload";
+
+/* ======================
+AUTH
+====================== */
+
 onAuthStateChanged(auth, (user) => {
   if (!user) {
     window.location.href = "index.html";
+    return;
   }
+
+  document.getElementById("welcome").textContent =
+    `Welcome ${user.displayName}`;
 });
+
+/* ======================
+ELEMENTS
+====================== */
+
+const container = document.getElementById("posts-container");
+
+const emptyState = document.getElementById("empty-state");
 
 const addPostBtn = document.getElementById("add-post-btn");
+
 const postModal = document.getElementById("post-modal");
+
 const cancelPost = document.getElementById("cancel-post");
 
-addPostBtn.addEventListener("click", () => {
-  postModal.style.display = "flex";
-});
+const publishBtn = document.getElementById("publish-post");
+
+const logoutBtn = document.getElementById("logout-btn");
+
+const imageInput = document.getElementById("post-image");
+
+const previewImage = document.getElementById("preview-image");
+
+const titleInput = document.getElementById("post-title");
+
+const descriptionInput = document.getElementById("post-description");
+
+/* ======================
+MODAL
+====================== */
 
 function closeModal() {
   postModal.style.display = "none";
 
-  document.getElementById("post-title").value = "";
-  document.getElementById("post-description").value = "";
-  document.getElementById("post-image").value = "";
+  titleInput.value = "";
 
-  const preview = document.getElementById("preview-image");
-  preview.src = "";
-  preview.style.display = "none";
+  descriptionInput.value = "";
+
+  imageInput.value = "";
+
+  previewImage.src = "";
+
+  previewImage.style.display = "none";
 }
 
-cancelPost.addEventListener("click", closeModal);
+addPostBtn.onclick = () => {
+  postModal.style.display = "flex";
+};
 
-postModal.addEventListener("click", (e) => {
+cancelPost.onclick = closeModal;
+
+postModal.onclick = (e) => {
   if (e.target === postModal) {
     closeModal();
   }
-});
+};
 
-const imageInput = document.getElementById("post-image");
-const previewImage = document.getElementById("preview-image");
+/* ======================
+IMAGE PREVIEW
+====================== */
 
-imageInput.addEventListener("change", () => {
+imageInput.onchange = () => {
   const file = imageInput.files[0];
 
   if (!file) return;
 
   previewImage.src = URL.createObjectURL(file);
+
   previewImage.style.display = "block";
-});
+};
 
-const logoutBtn = document.getElementById("logout-btn");
-const publishBtn = document.getElementById("publish-post");
-const emptyState = document.getElementById("empty-state");
-const postTINP = document.getElementById("post-title");
-const postDesINP = document.getElementById("post-description");
+/* ======================
+UPLOAD TO CLOUDINARY
+====================== */
 
-async function post() {
-  const postT = postTINP.value.trim();
-  const postDes = postDesINP.value.trim();
-  try {
-    const user = auth.currentUser;
-    if (!user) {
-      window.location.href = "index.html";
-      return;
-    }
+async function uploadImage(file) {
+  const formData = new FormData();
 
-    if (postT === "" || postDes === "") {
-      console.log("error");
-      return;
-    } else {
-      const uid = user.uid;
-      const displayName = user.displayName;
-      const docRef = await addDoc(collection(db, "posts"), {
-        title: postT,
-        content: postDes,
-        bloggerId: uid,
-        bloggerName: displayName,
-        image: "",
-        createdAt: serverTimestamp(),
-      });
-      console.log(docRef.id);
-      console.log("Firestore post saved");
-      closeModal();
-    }
-  } catch (error) {
-    console.log(error.code);
-    console.log(error.message);
-    // ..
-  }
+  formData.append("file", file);
+
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+
+    {
+      method: "POST",
+
+      body: formData,
+    },
+  );
+
+  const data = await response.json();
+
+  return data.secure_url;
 }
 
-publishBtn.addEventListener("click", post);
-logoutBtn.addEventListener("click", async () => {
+/* ======================
+CREATE POST
+====================== */
+
+publishBtn.onclick = async () => {
+  const title = titleInput.value.trim();
+
+  const description = descriptionInput.value.trim();
+
+  const image = imageInput.files[0];
+
+  const words = description.split(/\s+/).filter(Boolean);
+
+  if (title.length < 10) {
+    alert("Title must be at least 10 characters.");
+
+    return;
+  }
+
+  if (words.length < 40) {
+    alert("Description must contain at least 40 words.");
+
+    return;
+  }
+
+  if (!image) {
+    alert("Please select an image.");
+
+    return;
+  }
+
+  publishBtn.disabled = true;
+
+  publishBtn.textContent = "Publishing...";
+
+  try {
+    const imageURL = await uploadImage(image);
+
+    const user = auth.currentUser;
+
+    await addDoc(collection(db, "posts"), {
+      title,
+
+      content: description,
+
+      image: imageURL,
+
+      bloggerId: user.uid,
+
+      bloggerName: user.displayName,
+
+      createdAt: serverTimestamp(),
+    });
+
+    closeModal();
+  } catch (err) {
+    console.log(err);
+
+    alert("Unable to publish post.");
+  }
+
+  publishBtn.disabled = false;
+
+  publishBtn.textContent = "Publish";
+};
+
+/* ======================
+LOGOUT
+====================== */
+
+logoutBtn.onclick = async () => {
   await signOut(auth);
+
   window.location.href = "index.html";
-});
+};
 
-const container = document.getElementById("posts-container");
-const postRef = collection(db, "posts");
+/* ======================
+REALTIME POSTS
+====================== */
 
-const q = query(postRef, orderBy("createdAt", "desc"));
+const q = query(
+  collection(db, "posts"),
 
-const querySnapshot = onSnapshot(q, (snapshot) => {
+  orderBy("createdAt", "desc"),
+);
+
+onSnapshot(q, (snapshot) => {
   container.innerHTML = "";
+
+  if (snapshot.empty) {
+    emptyState.style.display = "block";
+
+    return;
+  }
+
+  emptyState.style.display = "none";
+
   snapshot.forEach((doc) => {
-    emptyState.style.display = "none";
-    const html = `
-    <div class="post">
-        <h2>${doc.data().title}</h2>
-        <div style="display: flex;" >
-        <p>${doc.data().bloggerName}</p>
-        <p>${doc.data().createdAt.toDate().toLocaleString()}</p></div>
-        <small>${doc.data().content}</small>
-    </div>
-    `;
+    const post = doc.data();
 
-    container.innerHTML += html;
+    const shortDescription =
+      post.content.length > 150
+        ? post.content.slice(0, 150) + "..."
+        : post.content;
 
-    console.log(doc.id, " => ", doc.data());
+    const date = post.createdAt
+      ? post.createdAt.toDate().toLocaleString()
+      : "Just now";
+
+    container.innerHTML += `
+
+<div class="post-card" data-id="${doc.id}">
+
+<img src="${post.image}" class="post-image">
+
+<div class="post-content">
+
+<h2>${post.title}</h2>
+
+<div class="post-info">
+
+<span>${post.bloggerName}</span>
+
+<span>${date}</span>
+
+</div>
+
+<p>${shortDescription}</p>
+
+<button class="read-more">
+
+Read More →
+
+</button>
+
+</div>
+
+</div>
+
+`;
   });
+
+  document
+    .querySelectorAll(".post-card")
+
+    .forEach((card) => {
+      card.onclick = () => {
+        window.location.href = `post.html?id=${card.dataset.id}`;
+      };
+    });
 });
